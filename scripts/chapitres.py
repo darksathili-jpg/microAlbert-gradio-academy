@@ -61,8 +61,8 @@ CHAPITRES = [
             "Écrivez kelvin(celsius), qui ajoute 273,15 après validation. Testez −273,15, 0 et None.",
             "Créez un callback qui affiche « 32.00 °F » pour 0 °C et renvoie le message de validation en cas d’erreur. Choisissez un seul composant de sortie approprié.",
         ],
-        "debug": "Un composant Number reçoit la chaîne « 32.00 °F ». Quel contrat a été changé et quelle modification faut-il faire pour conserver l’unité dans la valeur affichée ?",
-        "solution": "La présence de l’unité fait de la valeur une chaîne. Déclarez une sortie Textbox et renvoyez cette chaîne. Pour conserver Number, renvoyez 32.0 et placez l’unité dans le label.",
+        "debug": "Après avoir réglé la sortie sur Number(precision=2), un collègue renvoie la chaîne « 32.00 °F » et obtient un TypeError. Quel contrat a été changé et quelle modification faut-il faire pour conserver l’unité dans la valeur affichée ?",
+        "solution": "L’arrondi de Number(precision=2) attend une valeur numérique. La présence de l’unité fait de la valeur une chaîne. Déclarez une sortie Textbox et renvoyez cette chaîne. Pour conserver Number, renvoyez 32.0 et placez l’unité dans le label.",
         "justification": "La conversion Kelvin reprend les bornes de l’activité. Le callback de présentation réutilise fahrenheit et encode l’unité dans une chaîne destinée à Textbox.",
         "question": "L’utilisateur efface entièrement la température et soumet. Quelle valeur la fonction doit-elle traiter et quel effet doit-elle produire ?",
         "choix": [

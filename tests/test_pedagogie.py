@@ -66,8 +66,8 @@ def test_debug_fonction_appelee_trop_tot():
 def test_debug_chaine_avec_unite():
     import gradio as gr
 
-    with pytest.raises(ValueError):
-        gr.Number().postprocess("32.00 °F")
+    with pytest.raises(TypeError):
+        gr.Number(precision=2).postprocess("32.00 °F")
     assert gr.Textbox().postprocess("32.00 °F") == "32.00 °F"
 
 

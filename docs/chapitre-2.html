@@ -78,7 +78,7 @@ def convertir(celsius: float | None) -&gt; tuple[float | None, str]:
         <h2>Expérience guidée</h2><p>Prédisez puis mesurez 0, 100, −40 et −274 °C. Effacez le champ sans arrêter le serveur et soumettez. Comparez le résultat numérique, le message et le rôle de None.</p>
         <details><summary>Comparer avec les observations attendues</summary><p>32, 212 et −40 °F. Pour −274 °C et une saisie vide, la sortie numérique reste vide avec un message qui distingue les deux cas.</p></details>
         <h2>Exercices autonomes</h2><ol><li>Écrivez kelvin(celsius), qui ajoute 273,15 après validation. Testez −273,15, 0 et None.</li><li>Créez un callback qui affiche « 32.00 °F » pour 0 °C et renvoie le message de validation en cas d’erreur. Choisissez un seul composant de sortie approprié.</li></ol>
-        <h2>Scénario de débogage</h2><p>Un composant Number reçoit la chaîne « 32.00 °F ». Quel contrat a été changé et quelle modification faut-il faire pour conserver l’unité dans la valeur affichée ?</p>
+        <h2>Scénario de débogage</h2><p>Après avoir réglé la sortie sur Number(precision=2), un collègue renvoie la chaîne « 32.00 °F » et obtient un TypeError. Quel contrat a été changé et quelle modification faut-il faire pour conserver l’unité dans la valeur affichée ?</p>
         <details><summary>Ouvrir les corrections des exercices</summary>
           <p>La conversion Kelvin reprend les bornes de l’activité. Le callback de présentation réutilise fahrenheit et encode l’unité dans une chaîne destinée à Textbox.</p><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Corrections autonomes du chapitre 2.&quot;&quot;&quot;
 from .calcul import fahrenheit, valider_celsius
@@ -112,7 +112,7 @@ def convertir_avec_unite(celsius: float | None) -&gt; str:
     except ValueError as erreur:
         return str(erreur)</code></pre>
         </details>
-        <details><summary>Ouvrir la correction du débogage</summary><p>La présence de l’unité fait de la valeur une chaîne. Déclarez une sortie Textbox et renvoyez cette chaîne. Pour conserver Number, renvoyez 32.0 et placez l’unité dans le label.</p></details>
+        <details><summary>Ouvrir la correction du débogage</summary><p>L’arrondi de Number(precision=2) attend une valeur numérique. La présence de l’unité fait de la valeur une chaîne. Déclarez une sortie Textbox et renvoyez cette chaîne. Pour conserver Number, renvoyez 32.0 et placez l’unité dans le label.</p></details>
         <h2>Quiz de compréhension</h2><form class="quiz">
       <fieldset><legend>L’utilisateur efface entièrement la température et soumet. Quelle valeur la fonction doit-elle traiter et quel effet doit-elle produire ?</legend><label><input type="radio" name="reponse" required data-retour="Le zéro est une valeur numérique explicite. Une case vidée transmet None."> 0.0, avec une conversion à 32 °F.</label><label><input type="radio" name="reponse" required data-retour="Number fournit directement une valeur numérique ou None. Le cas vide est déjà représenté par None."> Une chaîne vide, avec un nouvel appel à float.</label><label><input type="radio" name="reponse" required data-retour="Exact. Cette branche maintient l’ordre et le type des deux sorties."> None, avec une sortie numérique vide et un message.</label></fieldset>
       <p><button type="submit">Vérifier la réponse</button></p>
