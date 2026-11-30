@@ -1,0 +1,2 @@
+# MicroAlbert Gradio Academy — kit de lancement
+Extraire ces fichiers à la racine du dépôt vide https://github.com/darksathili-jpg/microAlbert-gradio-academy. Ouvrir ce dépôt dans Codex et transmettre PROMPT_CODEX.md. Le kit est un cahier de production, pas une application déjà testée. Les seuils sont des objectifs. Ne publier aucune donnée réelle d'élève. Licence MIT proposée pour le code original, à confirmer avant publication; respecter les licences des ressources tierces.
