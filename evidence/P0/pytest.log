@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/microalbert-gradio-academy/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/microalbert-gradio-academy
+plugins: platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 11 items
+
+tests/test_carre.py::test_carre[5-25] PASSED                             [  9%]
+tests/test_carre.py::test_carre[-3-9] PASSED                             [ 18%]
+tests/test_carre.py::test_carre[0-0] PASSED                              [ 27%]
+tests/test_carre.py::test_carre[2.5-6.25] PASSED                         [ 36%]
+tests/test_carre.py::test_erreur[None-Saisissez un nombre.] PASSED       [ 45%]
+tests/test_carre.py::test_erreur[ -Saisissez un nombre.] PASSED          [ 54%]
+tests/test_carre.py::test_erreur[abc-Saisissez un nombre, par exemple 2,5.] PASSED [ 63%]
+tests/test_carre.py::test_erreur[NaN-Saisissez un nombre fini.] PASSED   [ 72%]
+tests/test_carre.py::test_erreur[inf-Saisissez un nombre fini.] PASSED   [ 81%]
+tests/test_carre.py::test_erreur[1e300-Le carr\xe9 d\xe9passe la capacit\xe9 de calcul.] PASSED [ 90%]
+tests/test_lab_carre.py::test_lab_carre PASSED                           [100%]
+
+============================== 11 passed in 3.08s ==============================
