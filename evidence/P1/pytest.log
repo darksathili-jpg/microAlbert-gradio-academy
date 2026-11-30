@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/microalbert-gradio-academy/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/microalbert-gradio-academy
+plugins: platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 27 items
+
+tests/test_web.py::test_rendu[1440-900-clair-index] PASSED               [  3%]
+tests/test_web.py::test_rendu[1440-900-clair-chapitre-1] PASSED          [  7%]
+tests/test_web.py::test_rendu[1440-900-clair-lab] PASSED                 [ 11%]
+tests/test_web.py::test_rendu[1440-900-sombre-index] PASSED              [ 14%]
+tests/test_web.py::test_rendu[1440-900-sombre-chapitre-1] PASSED         [ 18%]
+tests/test_web.py::test_rendu[1440-900-sombre-lab] PASSED                [ 22%]
+tests/test_web.py::test_rendu[1440-900-projection-index] PASSED          [ 25%]
+tests/test_web.py::test_rendu[1440-900-projection-chapitre-1] PASSED     [ 29%]
+tests/test_web.py::test_rendu[1440-900-projection-lab] PASSED            [ 33%]
+tests/test_web.py::test_rendu[1024-768-clair-index] PASSED               [ 37%]
+tests/test_web.py::test_rendu[1024-768-clair-chapitre-1] PASSED          [ 40%]
+tests/test_web.py::test_rendu[1024-768-clair-lab] PASSED                 [ 44%]
+tests/test_web.py::test_rendu[1024-768-sombre-index] PASSED              [ 48%]
+tests/test_web.py::test_rendu[1024-768-sombre-chapitre-1] PASSED         [ 51%]
+tests/test_web.py::test_rendu[1024-768-sombre-lab] PASSED                [ 55%]
+tests/test_web.py::test_rendu[1024-768-projection-index] PASSED          [ 59%]
+tests/test_web.py::test_rendu[1024-768-projection-chapitre-1] PASSED     [ 62%]
+tests/test_web.py::test_rendu[1024-768-projection-lab] PASSED            [ 66%]
+tests/test_web.py::test_rendu[390-844-clair-index] PASSED                [ 70%]
+tests/test_web.py::test_rendu[390-844-clair-chapitre-1] PASSED           [ 74%]
+tests/test_web.py::test_rendu[390-844-clair-lab] PASSED                  [ 77%]
+tests/test_web.py::test_rendu[390-844-sombre-index] PASSED               [ 81%]
+tests/test_web.py::test_rendu[390-844-sombre-chapitre-1] PASSED          [ 85%]
+tests/test_web.py::test_rendu[390-844-sombre-lab] PASSED                 [ 88%]
+tests/test_web.py::test_rendu[390-844-projection-index] PASSED           [ 92%]
+tests/test_web.py::test_rendu[390-844-projection-chapitre-1] PASSED      [ 96%]
+tests/test_web.py::test_rendu[390-844-projection-lab] PASSED             [100%]
+
+============================= 27 passed in 15.40s ==============================

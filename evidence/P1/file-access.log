@@ -1,0 +1,1388 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/microalbert-gradio-academy/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/microalbert-gradio-academy
+plugins: platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 27 items
+
+tests/test_web.py::test_rendu[1440-900-clair-index] FAILED               [  3%]
+tests/test_web.py::test_rendu[1440-900-clair-chapitre-1] FAILED          [  7%]
+tests/test_web.py::test_rendu[1440-900-clair-lab] FAILED                 [ 11%]
+tests/test_web.py::test_rendu[1440-900-sombre-index] FAILED              [ 14%]
+tests/test_web.py::test_rendu[1440-900-sombre-chapitre-1] FAILED         [ 18%]
+tests/test_web.py::test_rendu[1440-900-sombre-lab] FAILED                [ 22%]
+tests/test_web.py::test_rendu[1440-900-projection-index] FAILED          [ 25%]
+tests/test_web.py::test_rendu[1440-900-projection-chapitre-1] FAILED     [ 29%]
+tests/test_web.py::test_rendu[1440-900-projection-lab] FAILED            [ 33%]
+tests/test_web.py::test_rendu[1024-768-clair-index] FAILED               [ 37%]
+tests/test_web.py::test_rendu[1024-768-clair-chapitre-1] FAILED          [ 40%]
+tests/test_web.py::test_rendu[1024-768-clair-lab] FAILED                 [ 44%]
+tests/test_web.py::test_rendu[1024-768-sombre-index] FAILED              [ 48%]
+tests/test_web.py::test_rendu[1024-768-sombre-chapitre-1] FAILED         [ 51%]
+tests/test_web.py::test_rendu[1024-768-sombre-lab] FAILED                [ 55%]
+tests/test_web.py::test_rendu[1024-768-projection-index] FAILED          [ 59%]
+tests/test_web.py::test_rendu[1024-768-projection-chapitre-1] FAILED     [ 62%]
+tests/test_web.py::test_rendu[1024-768-projection-lab] FAILED            [ 66%]
+tests/test_web.py::test_rendu[390-844-clair-index] FAILED                [ 70%]
+tests/test_web.py::test_rendu[390-844-clair-chapitre-1] FAILED           [ 74%]
+tests/test_web.py::test_rendu[390-844-clair-lab] FAILED                  [ 77%]
+tests/test_web.py::test_rendu[390-844-sombre-index] FAILED               [ 81%]
+tests/test_web.py::test_rendu[390-844-sombre-chapitre-1] FAILED          [ 85%]
+tests/test_web.py::test_rendu[390-844-sombre-lab] FAILED                 [ 88%]
+tests/test_web.py::test_rendu[390-844-projection-index] FAILED           [ 92%]
+tests/test_web.py::test_rendu[390-844-projection-chapitre-1] FAILED      [ 96%]
+tests/test_web.py::test_rendu[390-844-projection-lab] FAILED             [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_rendu[1440-900-clair-index] _______________________
+
+ecran = 'index', theme = 'clair', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb47f5bb0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb462ff60>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1440-900-clair-chapitre-1] _____________________
+
+ecran = 'chapitre-1', theme = 'clair', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb46382c0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb453f420>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+________________________ test_rendu[1440-900-clair-lab] ________________________
+
+ecran = 'lab', theme = 'clair', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463bbf0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb453ede0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+______________________ test_rendu[1440-900-sombre-index] _______________________
+
+ecran = 'index', theme = 'sombre', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463bfb0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb426aa20>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1440-900-sombre-chapitre-1] ____________________
+
+ecran = 'chapitre-1', theme = 'sombre', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463ff80>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb426ad40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_______________________ test_rendu[1440-900-sombre-lab] ________________________
+
+ecran = 'lab', theme = 'sombre', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463f1a0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42720c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1440-900-projection-index] _____________________
+
+ecran = 'index', theme = 'projection', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb4644770>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42c96c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+__________________ test_rendu[1440-900-projection-chapitre-1] __________________
+
+ecran = 'chapitre-1', theme = 'projection', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463f680>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb462f880>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_____________________ test_rendu[1440-900-projection-lab] ______________________
+
+ecran = 'lab', theme = 'projection', largeur = 1440, hauteur = 900
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb46442f0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42c9bc0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_______________________ test_rendu[1024-768-clair-index] _______________________
+
+ecran = 'index', theme = 'clair', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb463c5c0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42c98a0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1024-768-clair-chapitre-1] _____________________
+
+ecran = 'chapitre-1', theme = 'clair', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464b7a0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb428d1c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+________________________ test_rendu[1024-768-clair-lab] ________________________
+
+ecran = 'lab', theme = 'clair', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb4648800>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb428c7c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+______________________ test_rendu[1024-768-sombre-index] _______________________
+
+ecran = 'index', theme = 'sombre', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464f3e0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb429d120>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1024-768-sombre-chapitre-1] ____________________
+
+ecran = 'chapitre-1', theme = 'sombre', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464c9e0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb429de40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_______________________ test_rendu[1024-768-sombre-lab] ________________________
+
+ecran = 'lab', theme = 'sombre', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb46d6cc0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb4299440>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[1024-768-projection-index] _____________________
+
+ecran = 'index', theme = 'projection', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb46d9730>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42a4860>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+__________________ test_rendu[1024-768-projection-chapitre-1] __________________
+
+ecran = 'chapitre-1', theme = 'projection', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464c350>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb462de40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_____________________ test_rendu[1024-768-projection-lab] ______________________
+
+ecran = 'lab', theme = 'projection', largeur = 1024, hauteur = 768
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb46d9790>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb429dc60>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_______________________ test_rendu[390-844-clair-index] ________________________
+
+ecran = 'index', theme = 'clair', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464fa40>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42718a0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_____________________ test_rendu[390-844-clair-chapitre-1] _____________________
+
+ecran = 'chapitre-1', theme = 'clair', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb42cdd60>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42a7740>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+________________________ test_rendu[390-844-clair-lab] _________________________
+
+ecran = 'lab', theme = 'clair', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb42cea20>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb42a56c0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_______________________ test_rendu[390-844-sombre-index] _______________________
+
+ecran = 'index', theme = 'sombre', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb43195b0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb425ed40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+____________________ test_rendu[390-844-sombre-chapitre-1] _____________________
+
+ecran = 'chapitre-1', theme = 'sombre', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb4318ef0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb425ccc0>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+________________________ test_rendu[390-844-sombre-lab] ________________________
+
+ecran = 'lab', theme = 'sombre', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb42dd640>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb4266340>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+_____________________ test_rendu[390-844-projection-index] _____________________
+
+ecran = 'index', theme = 'projection', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb42d85f0>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb423d760>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/index.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/index.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+__________________ test_rendu[390-844-projection-chapitre-1] ___________________
+
+ecran = 'chapitre-1', theme = 'projection', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb464af60>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb423f560>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/chapitre-1.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+______________________ test_rendu[390-844-projection-lab] ______________________
+
+ecran = 'lab', theme = 'projection', largeur = 390, hauteur = 844
+navigateur = <Browser type=<BrowserType name=chromium executable_path=/home/agent/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome> version=156.0.8078.79>
+
+    @pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+    @pytest.mark.parametrize("theme", THEMES)
+    @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
+    def test_rendu(ecran, theme, largeur, hauteur, navigateur):
+        page = navigateur.new_page(viewport={"width": largeur, "height": hauteur}, offline=True)
+        erreurs = []
+        page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+        page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+        try:
+>           page.goto((RACINE / "docs" / f"{ecran}.html").as_uri())
+
+tests/test_web.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/playwright/sync_api/_generated.py:18561: in goto
+    self._sync(
+.venv/lib/python3.12/site-packages/playwright/_impl/page.py:600: in goto
+    return await self._main_frame.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/frame.py:217: in goto
+    await self._channel.goto(
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:398: in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+.venv/lib/python3.12/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <playwright._impl.utils.zones.Zone object at 0x7f4fb4647710>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7f4fb429bc40>
+
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.Error: Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///workspace/microalbert-gradio-academy/docs/lab.html
+E           Call log:
+E             - navigating to "file:///workspace/microalbert-gradio-academy/docs/lab.html", waiting until "load"
+
+.venv/lib/python3.12/site-packages/playwright/_impl/utils/zones.py:58: Error
+=========================== short test summary info ============================
+FAILED tests/test_web.py::test_rendu[1440-900-clair-index] - playwright._impl...
+FAILED tests/test_web.py::test_rendu[1440-900-clair-chapitre-1] - playwright....
+FAILED tests/test_web.py::test_rendu[1440-900-clair-lab] - playwright._impl._...
+FAILED tests/test_web.py::test_rendu[1440-900-sombre-index] - playwright._imp...
+FAILED tests/test_web.py::test_rendu[1440-900-sombre-chapitre-1] - playwright...
+FAILED tests/test_web.py::test_rendu[1440-900-sombre-lab] - playwright._impl....
+FAILED tests/test_web.py::test_rendu[1440-900-projection-index] - playwright....
+FAILED tests/test_web.py::test_rendu[1440-900-projection-chapitre-1] - playwr...
+FAILED tests/test_web.py::test_rendu[1440-900-projection-lab] - playwright._i...
+FAILED tests/test_web.py::test_rendu[1024-768-clair-index] - playwright._impl...
+FAILED tests/test_web.py::test_rendu[1024-768-clair-chapitre-1] - playwright....
+FAILED tests/test_web.py::test_rendu[1024-768-clair-lab] - playwright._impl._...
+FAILED tests/test_web.py::test_rendu[1024-768-sombre-index] - playwright._imp...
+FAILED tests/test_web.py::test_rendu[1024-768-sombre-chapitre-1] - playwright...
+FAILED tests/test_web.py::test_rendu[1024-768-sombre-lab] - playwright._impl....
+FAILED tests/test_web.py::test_rendu[1024-768-projection-index] - playwright....
+FAILED tests/test_web.py::test_rendu[1024-768-projection-chapitre-1] - playwr...
+FAILED tests/test_web.py::test_rendu[1024-768-projection-lab] - playwright._i...
+FAILED tests/test_web.py::test_rendu[390-844-clair-index] - playwright._impl....
+FAILED tests/test_web.py::test_rendu[390-844-clair-chapitre-1] - playwright._...
+FAILED tests/test_web.py::test_rendu[390-844-clair-lab] - playwright._impl._e...
+FAILED tests/test_web.py::test_rendu[390-844-sombre-index] - playwright._impl...
+FAILED tests/test_web.py::test_rendu[390-844-sombre-chapitre-1] - playwright....
+FAILED tests/test_web.py::test_rendu[390-844-sombre-lab] - playwright._impl._...
+FAILED tests/test_web.py::test_rendu[390-844-projection-index] - playwright._...
+FAILED tests/test_web.py::test_rendu[390-844-projection-chapitre-1] - playwri...
+FAILED tests/test_web.py::test_rendu[390-844-projection-lab] - playwright._im...
+============================== 27 failed in 6.64s ==============================
