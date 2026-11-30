@@ -31,7 +31,8 @@ def page(fichier, titre, contenu):
 </body>
 </html>
 """
-    (docs / fichier).write_text(texte, encoding="utf-8")
+    lignes = (ligne.rstrip() for ligne in texte.splitlines())
+    (docs / fichier).write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
 def code(texte):
     return '<pre tabindex="0" aria-label="Extrait de code"><code>' + escape(texte.strip()) + '</code></pre>'
