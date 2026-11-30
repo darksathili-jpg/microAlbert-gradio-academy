@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratoires locaux · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <p class="eyebrow">Exécution Python locale</p>
+    <h1>Laboratoires</h1>
+    <p class="lead">Depuis la racine du dossier extrait, lancez le module Python et ouvrez l’adresse de boucle locale affichée dans le terminal. Arrêtez chaque serveur avec <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+    <details><summary>Installer Python et les dépendances</summary>
+      <p>Installez Python 3.12. Exécutez les commandes de votre système dans le terminal, avec une connexion à PyPI pour cette première installation.</p>
+      <pre tabindex="0" aria-label="Extrait de code"><code>python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt</code></pre>
+      <pre tabindex="0" aria-label="Extrait de code"><code>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre>
+      <p>Après installation, les laboratoires fonctionnent sans API distante. Le site explique la procédure et joue les quiz en JavaScript. Les calculs des laboratoires s’exécutent dans le processus Python.</p>
+    </details>
+    <section class="panel" id="lab-1">
+      <h2>Le carré d’un nombre</h2><p>Essayez 5, puis -3. Observez le résultat affiché.</p>
+      <h3>POSIX</h3><pre tabindex="0" aria-label="Extrait de code"><code>.venv/bin/python -m formation.01_fondamentaux.app</code></pre>
+      <h3>Windows PowerShell</h3><pre tabindex="0" aria-label="Extrait de code"><code>.\.venv\Scripts\python.exe -m formation.01_fondamentaux.app</code></pre>
+      <p><a href="chapitre-1.html">Revenir au chapitre 1</a></p>
+    </section>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

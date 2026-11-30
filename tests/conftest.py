@@ -66,3 +66,22 @@ def serveur(tmp_path):
                     assert controle.connect_ex(("127.0.0.1", port)) != 0
 
     return lancer
+
+
+@pytest.fixture(scope="session")
+def site_local():
+    from functools import partial
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from pathlib import Path
+    from threading import Thread
+
+    racine = Path(__file__).resolve().parents[1]
+    gestionnaire = partial(SimpleHTTPRequestHandler, directory=racine)
+    with ThreadingHTTPServer(("127.0.0.1", 0), gestionnaire) as serveur_http:
+        fil = Thread(target=serveur_http.serve_forever, daemon=True)
+        fil.start()
+        try:
+            yield f"http://127.0.0.1:{serveur_http.server_port}/docs/"
+        finally:
+            serveur_http.shutdown()
+            fil.join(timeout=5)

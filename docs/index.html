@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accueil · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Parcours enseignant · Première NSI</p>
+        <h1>De Python<br>à Gradio<span aria-hidden="true">.</span></h1>
+        <p class="lead">Construisez trois interfaces locales et suivez le trajet des données, du formulaire à la fonction Python.</p>
+        <p><a class="button" href="chapitre-1.html">Commencer le parcours</a></p>
+      </div>
+      <div class="diagram" aria-label="Trajet des données dans le premier laboratoire">
+        <p><strong>Un aller-retour en trois étapes</strong></p>
+        <div><span>01 · Saisie</span><span>« 5 »</span></div>
+        <div><span>02 · Python</span><span>5 × 5</span></div>
+        <div><span>03 · Affichage</span><span>25.0</span></div>
+      </div>
+    </section>
+    <section id="chapitres" aria-labelledby="titre-chapitres">
+      <h2 id="titre-chapitres">Les trois chapitres du pilote</h2>
+      <div class="search"><label for="recherche">Rechercher parmi les chapitres</label>
+        <input id="recherche" type="search" aria-controls="liste-chapitres"><span id="resultats" role="status"></span>
+      </div>
+      <div id="liste-chapitres" class="grid"><article class="card"><h3>Le carré d’un nombre</h3><p>Suivez une saisie du navigateur jusqu’au calcul Python, puis observez la réponse.</p><a href="chapitre-1.html">Lire le chapitre 1</a></article><article class="card"><h3>Composants et types</h3><p>Convertissez des Celsius en Fahrenheit et validez la valeur reçue.</p><a href="chapitre-2.html">Lire le chapitre 2</a></article><article class="card"><h3>Statistiques d’une liste</h3><p>Distribuez un résultat Python entre plusieurs composants Gradio.</p><a href="chapitre-3.html">Lire le chapitre 3</a></article></div>
+      <div class="search"><span id="progression" role="status"></span><button type="button" id="reinitialiser">Réinitialiser la progression</button></div>
+    </section>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>
