@@ -1,6 +1,8 @@
 """Exemple minimal Gradio du chapitre 1."""
 import gradio as gr
 
+from formation.presentation import lancer
+
 from .carre import calculer_carre
 
 
@@ -19,4 +21,4 @@ def creer_interface() -> gr.Interface:
 
 
 if __name__ == "__main__":
-    creer_interface().launch(server_name="127.0.0.1", share=False)
+    lancer(creer_interface())

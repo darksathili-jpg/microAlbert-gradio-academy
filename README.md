@@ -29,9 +29,22 @@ Ouvrez l’adresse locale affichée dans le terminal. Windows reste à vérifier
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m playwright install chromium
+npm ci
 .venv/bin/python -m pytest -v
 ```
 
-Sous Windows, utilisez `.\.venv\Scripts\python.exe` pour les trois commandes. Pour utiliser un Chromium déjà installé, définissez `CHROMIUM_EXECUTABLE` sur son chemin.
+Sous Windows, utilisez `.\.venv\Scripts\python.exe` pour les commandes Python. Pour utiliser un Chromium déjà installé, définissez `CHROMIUM_EXECUTABLE` sur son chemin.
 
 [Sources](docs/technical/sources.md) · [Architecture](docs/technical/architecture.md) · [Preuves P0](evidence/P0/REPORT.md)
+
+## Pilote
+
+Ouvrez [l’accueil du parcours](docs/index.html) dans un navigateur local. Si le navigateur restreint les liens `file://` ou le stockage sur disque, servez le dossier pour conserver un même emplacement de stockage entre chapitres.
+
+```sh
+.venv/bin/python -m http.server 8760 --bind 127.0.0.1 --directory docs
+```
+
+Ouvrez http://127.0.0.1:8760. Les fiches donnent la commande propre à chaque laboratoire Python. Les pages, styles et quiz sont locaux. Les liens vers les sources officielles demandent une connexion.
+
+[Maquettes et mesures P1](evidence/P1/REPORT.md) · [Recette du pilote P2](evidence/P2/REPORT.md)

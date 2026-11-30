@@ -72,6 +72,7 @@ input[type="search"] { max-width: 100%; }
 .lesson article { min-width: 0; }
 .lesson article h1 { font-size: clamp(2.3rem, 5vw, 4.1rem); }
 .lesson aside { background: var(--wash); }
+.lesson aside a[aria-current="page"] { color: var(--ink); font-weight: 750; }
 aside h2, .panel > h2:first-child { margin-top: .2em; }
 section.panel + section.panel { margin-top: 1.2rem; }
 aside ul { padding-left: 1.1rem; }
@@ -86,7 +87,6 @@ footer { border-top: 2px solid var(--line); padding-block: 1.3rem; background: v
 @media (max-width: 800px) {
   .hero, .lesson { grid-template-columns: minmax(0, 1fr); }
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .lesson aside { grid-row: 1; }
 }
 @media (max-width: 500px) {
   .shell { width: calc(100% - 2rem); }

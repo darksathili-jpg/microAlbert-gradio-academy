@@ -85,3 +85,27 @@ def site_local():
         finally:
             serveur_http.shutdown()
             fil.join(timeout=5)
+
+
+@pytest.fixture
+def page_lab(navigateur):
+    page = navigateur.new_page(viewport={"width": 1440, "height": 900})
+    erreurs = []
+    externes = []
+    page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
+    page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
+
+    def autoriser_local(route):
+        if route.request.url.startswith("http://127.0.0.1:"):
+            route.continue_()
+        else:
+            externes.append(route.request.url)
+            route.abort()
+
+    page.route("**/*", autoriser_local)
+    try:
+        yield page
+        assert not erreurs, erreurs
+        assert not externes, externes
+    finally:
+        page.close()

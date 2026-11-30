@@ -23,7 +23,136 @@
         <p class="eyebrow">Première NSI · Chapitre 3</p>
         <h1>Statistiques d’une liste</h1>
         <p class="lead">Distribuez un résultat Python entre plusieurs composants Gradio.</p>
-        <h2>Expérience guidée</h2><p>Prédisez le résultat, puis ouvrez le laboratoire pour le vérifier.</p>
+        
+        <h2>Prérequis et objectifs</h2>
+        <p>Connaître les listes, les tuples et les fonctions Python. Savoir distinguer une moyenne d’une médiane.</p><ul><li>Prédire quel argument reçoit chaque composant d’entrée.</li><li>Découper et valider une liste avant l’agrégation.</li><li>Diagnostiquer un tuple dont les sorties ont été permutées.</li></ul>
+        <h2>Modèle mental</h2><p>Gradio transmet les entrées dans l’ordre de la liste inputs. Le callback calcule un tuple. La position de chaque valeur détermine le composant qui l’affiche.</p>
+        <h2>Exemple minimal</h2><p><a class="button" href="lab.html#lab-3">Lancer le laboratoire</a></p>
+        <pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Laboratoire 3 : une fonction avec deux entrées et trois sorties.&quot;&quot;&quot;
+import gradio as gr
+
+from formation.presentation import lancer
+
+from .calcul import resumer
+
+
+def creer_interface() -&gt; gr.Interface:
+    return gr.Interface(
+        fn=resumer,
+        inputs=[
+            gr.Textbox(label=&quot;Nombres séparés par des espaces&quot;),
+            gr.Radio([&quot;Moyenne&quot;, &quot;Médiane&quot;], value=&quot;Moyenne&quot;, label=&quot;Mesure&quot;),
+        ],
+        outputs=[
+            gr.Number(label=&quot;Effectif&quot;, precision=0),
+            gr.Number(label=&quot;Valeur de la mesure&quot;),
+            gr.Textbox(label=&quot;État&quot;),
+        ],
+        title=&quot;Statistiques d’une liste&quot;,
+        submit_btn=&quot;Calculer&quot;,
+        clear_btn=&quot;Effacer&quot;,
+        analytics_enabled=False,
+        flagging_mode=&quot;never&quot;,
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer_interface())</code></pre>
+        <details><summary>Lire le calcul et la validation</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Validation et statistiques de petites listes numériques.&quot;&quot;&quot;
+import math
+from statistics import mean, median
+
+MAX_VALEURS = 100
+MAX_SAISIE = 3000
+
+
+def lire_liste(saisie: str | None) -&gt; list[float]:
+    if not saisie or not saisie.strip():
+        raise ValueError(&quot;Saisissez au moins un nombre.&quot;)
+    if len(saisie) &gt; MAX_SAISIE:
+        raise ValueError(&quot;La saisie dépasse 3000 caractères.&quot;)
+    morceaux = saisie.split()
+    if len(morceaux) &gt; MAX_VALEURS:
+        raise ValueError(&quot;Saisissez au plus 100 nombres.&quot;)
+    try:
+        valeurs = [float(morceau.replace(&quot;,&quot;, &quot;.&quot;)) for morceau in morceaux]
+    except ValueError as erreur:
+        raise ValueError(&quot;Séparez les nombres par des espaces.&quot;) from erreur
+    if any(not math.isfinite(valeur) for valeur in valeurs):
+        raise ValueError(&quot;Utilisez des nombres finis.&quot;)
+    if any(abs(valeur) &gt; 1e9 for valeur in valeurs):
+        raise ValueError(&quot;Chaque nombre doit être compris entre −1 et +1 milliard.&quot;)
+    return valeurs
+
+
+def resumer(saisie: str | None, mesure: str) -&gt; tuple[int | None, float | None, str]:
+    try:
+        valeurs = lire_liste(saisie)
+        if mesure == &quot;Moyenne&quot;:
+            resultat = mean(valeurs)
+        elif mesure == &quot;Médiane&quot;:
+            resultat = median(valeurs)
+        else:
+            raise ValueError(&quot;Choisissez une mesure proposée.&quot;)
+    except ValueError as erreur:
+        return None, None, str(erreur)
+    return len(valeurs), resultat, f&quot;{mesure} calculée.&quot;</code></pre></details>
+        <h3>Lire le code instruction par instruction</h3>
+        <ol><li>Les imports chargent Gradio et resumer. La même fonction peut être appelée depuis Python pour isoler un bug.</li><li>Textbox transmet la liste sous forme de chaîne. Radio transmet la mesure choisie sous forme de libellé.</li><li>lire_liste borne la longueur et le nombre de valeurs. split découpe sur les espaces. La virgule décimale est convertie en point avant float.</li><li>lire_liste rejette les valeurs non finies et celles dont la valeur absolue dépasse un milliard. resumer appelle mean ou median selon le libellé reçu.</li><li>Les trois sorties correspondent à l’effectif, la valeur calculée et l’état. Le callback garde cette arité aussi en cas d’erreur et efface les deux résultats avec None.</li><li>Number avec precision=0 présente l’effectif entier. Le bloc __main__ appelle lancer pour exposer l’interface sur la boucle locale.</li></ol>
+        <h3>Trace des données</h3><pre tabindex="0" aria-label="Extrait de code"><code>(&quot;2 4 9&quot;, &quot;Médiane&quot;) → [2.0, 4.0, 9.0] → (3, 4.0, &quot;Médiane calculée.&quot;) → Effectif, Valeur de la mesure et État</code></pre>
+        <h2>Expérience guidée</h2><p>Calculez à la main la moyenne et la médiane de 2, 4 et 9. Soumettez 2 4 9 deux fois, en changeant seulement la mesure. Essayez ensuite 1,5 2,5 et « 1,2,3 ». Identifiez le rôle de l’espace et de la virgule.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Pour 2 4 9, l’effectif est 3 et les valeurs sont 5 (moyenne) et 4 (médiane). Pour 1,5 2,5, les deux mesures donnent 2. « 1,2,3 » est rejeté car les espaces sont les séparateurs.</p></details>
+        <h2>Exercices autonomes</h2><ol><li>Calculez l’étendue avec max − min. Renvoyez la valeur et un état. Testez 2 4 9, un nombre seul et une saisie vide.</li><li>Renvoyez un triplet (effectif, minimum, maximum) pour alimenter trois Number. Testez 9 2 4 et −2. Définissez le triplet de retour invalide.</li></ol>
+        <h2>Scénario de débogage</h2><p>Après avoir inversé les deux premiers éléments retournés, l’effectif pour 2 4 9 en mode Moyenne affiche 5 et la mesure 3. Où rétablir l’ordre ?</p>
+        <details><summary>Ouvrir les corrections des exercices</summary>
+          <p>L’étendue et les extrêmes réutilisent lire_liste pour garder les mêmes limites. Le tuple d’extrêmes renvoie trois None en cas d’erreur afin de conserver l’arité.</p><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Corrections autonomes du chapitre 3.&quot;&quot;&quot;
+
+from .calcul import lire_liste
+
+
+def calculer_etendue(saisie: str | None) -&gt; tuple[float | None, str]:
+    &quot;&quot;&quot;Renvoyer le maximum moins le minimum.
+
+    &gt;&gt;&gt; calculer_etendue(&quot;2 4 9&quot;)
+    (7.0, &#x27;Étendue calculée.&#x27;)
+    &gt;&gt;&gt; calculer_etendue(&quot;2&quot;)
+    (0.0, &#x27;Étendue calculée.&#x27;)
+    &gt;&gt;&gt; calculer_etendue(&quot;&quot;)
+    (None, &#x27;Saisissez au moins un nombre.&#x27;)
+    &quot;&quot;&quot;
+    try:
+        valeurs = lire_liste(saisie)
+    except ValueError as erreur:
+        return None, str(erreur)
+    return max(valeurs) - min(valeurs), &quot;Étendue calculée.&quot;
+
+
+def resumer_extremes(saisie: str | None) -&gt; tuple[int | None, float | None, float | None]:
+    &quot;&quot;&quot;Renvoyer effectif, minimum, maximum dans cet ordre.
+
+    &gt;&gt;&gt; resumer_extremes(&quot;9 2 4&quot;)
+    (3, 2.0, 9.0)
+    &gt;&gt;&gt; resumer_extremes(&quot;-2&quot;)
+    (1, -2.0, -2.0)
+    &gt;&gt;&gt; resumer_extremes(&quot;nan&quot;)
+    (None, None, None)
+    &quot;&quot;&quot;
+    try:
+        valeurs = lire_liste(saisie)
+    except ValueError:
+        return None, None, None
+    return len(valeurs), min(valeurs), max(valeurs)</code></pre>
+        </details>
+        <details><summary>Ouvrir la correction du débogage</summary><p>Rétablissez (len(valeurs), resultat, message). Les composants utilisent les positions et les deux premiers accepteront des nombres même si leur sens est inversé.</p></details>
+        <h2>Quiz de compréhension</h2><form class="quiz">
+      <fieldset><legend>Le callback renvoie (3, 4.0, &#x27;Médiane calculée.&#x27;). Que se passe-t-il si les deux composants Number sont permutés dans outputs, avec leurs labels ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. Le contrat porte sur les positions du tuple et l’ordre des composants."> La médiane apparaît dans Effectif et l&#x27;effectif dans Valeur de la mesure.</label><label><input type="radio" name="reponse" required data-retour="Le label aide le lecteur. Gradio associe chaque valeur par sa position."> Gradio conserve le résultat associé à chaque label.</label><label><input type="radio" name="reponse" required data-retour="Les deux composants acceptent des valeurs numériques. Le défaut est sémantique et demande un test."> La permutation est refusée car les deux composants ont des labels différents.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Repères et sources</h2><p>Première NSI · types construits et parcours de collections. Prolongement Terminale · comparer les coûts d’un calcul de moyenne et d’une médiane fondée sur un tri.</p>
+        <ul><li><a href="https://gradio.app/docs/gradio/radio">Documentation Gradio</a></li>
+        <li><a href="https://www.education.gouv.fr/bo/19/Special1/MENE1901633A.htm">Programme de première NSI</a></li></ul>
+    
         <p><button type="button" data-chapitre="3">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
       </article>
       <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>

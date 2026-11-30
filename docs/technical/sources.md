@@ -13,3 +13,12 @@ Consultation le 30 novembre 2026. La version d’exécution de référence est G
 | Hébergement statique | [GitHub Pages](https://docs.github.com/en/pages) | Architecture prévue pour des URL relatives |
 | NSI | [BO de première](https://www.education.gouv.fr/bo/19/Special1/MENE1901633A.htm), [éduscol](https://eduscol.education.gouv.fr/5823/programmes-et-ressources-en-numerique-et-sciences-informatiques-voie-g) | Correspondances explicites dans les chapitres |
 | Albert | [Adresse historique](https://albert.api.etalab.gouv.fr/) | La racine renvoie HTTP 404 via l’outil de consultation. [Documentation interactive](https://albert.api.etalab.gouv.fr/docs) joignable (HTTP 200). Aucun appel à un modèle au P0. |
+
+## Pilote P2
+
+| API ou sujet | Source | Vérification locale |
+|---|---|---|
+| `Number` | [Documentation](https://gradio.app/docs/gradio/number), [source 6.32.0](https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/number.py) | Convertisseur, cas vide, sorties numériques |
+| `Radio` | [Documentation](https://gradio.app/docs/gradio/radio), [source 6.32.0](https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/radio.py) | Sélection de moyenne et médiane |
+| `themes.Base.set` et `launch(theme=...)` | [Source 6.32.0](https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/themes/base.py), [Blocks](https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/blocks.py) | Contraste du bouton et audit des trois laboratoires |
+| Programme SNT | [Bulletin officiel, classe de seconde](https://www.education.gouv.fr/bo/19/Special1/MENE1901641A.htm) | Extension client-serveur signalée au chapitre 1 |

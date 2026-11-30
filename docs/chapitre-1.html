@@ -23,7 +23,129 @@
         <p class="eyebrow">Première NSI · Chapitre 1</p>
         <h1>Le carré d’un nombre</h1>
         <p class="lead">Suivez une saisie du navigateur jusqu’au calcul Python, puis observez la réponse.</p>
-        <h2>Expérience guidée</h2><p>Prédisez le résultat, puis ouvrez le laboratoire pour le vérifier.</p>
+        
+        <h2>Prérequis et objectifs</h2>
+        <p>Savoir appeler une fonction Python, lire sa valeur de retour et ouvrir un terminal.</p><ul><li>Lancer puis arrêter le serveur et identifier son adresse locale.</li><li>Tracer la saisie textuelle, la conversion en nombre et le résultat affiché.</li><li>Prédire et vérifier les messages des entrées vides et non finies.</li></ul>
+        <h2>Modèle mental</h2><p>Votre navigateur (client) affiche une page et soumet une saisie. Gradio (serveur local) lit la chaîne, appelle calculer_carre puis renvoie son résultat. La multiplication a lieu dans le processus Python. Fermer l’onglet laisse le serveur actif.</p>
+        <h2>Exemple minimal</h2><p><a class="button" href="lab.html#lab-1">Lancer le laboratoire</a></p>
+        <pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Exemple minimal Gradio du chapitre 1.&quot;&quot;&quot;
+import gradio as gr
+
+from formation.presentation import lancer
+
+from .carre import calculer_carre
+
+
+def creer_interface() -&gt; gr.Interface:
+    return gr.Interface(
+        fn=calculer_carre,
+        inputs=gr.Textbox(label=&quot;Nombre&quot;),
+        outputs=gr.Textbox(label=&quot;Résultat&quot;),
+        title=&quot;Le carré d’un nombre&quot;,
+        description=&quot;Saisissez un nombre, puis sélectionnez Calculer.&quot;,
+        submit_btn=&quot;Calculer&quot;,
+        clear_btn=&quot;Effacer&quot;,
+        analytics_enabled=False,
+        flagging_mode=&quot;never&quot;,
+    )
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer_interface())</code></pre>
+        <details><summary>Lire le calcul et la validation</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Calcul du carré et validation à la frontière de l&#x27;interface.&quot;&quot;&quot;
+import math
+
+
+def carre(nombre: float) -&gt; float:
+    &quot;&quot;&quot;Renvoyer le carré d&#x27;un nombre fini si le résultat reste fini.&quot;&quot;&quot;
+    if not math.isfinite(nombre):
+        raise ValueError(&quot;Saisissez un nombre fini.&quot;)
+    resultat = nombre * nombre
+    if not math.isfinite(resultat):
+        raise ValueError(&quot;Le carré dépasse la capacité de calcul.&quot;)
+    return resultat
+
+
+def lire_nombre(saisie: str | None) -&gt; float:
+    &quot;&quot;&quot;Lire un nombre écrit avec un point ou une virgule décimale.&quot;&quot;&quot;
+    if saisie is None or not saisie.strip():
+        raise ValueError(&quot;Saisissez un nombre.&quot;)
+    try:
+        nombre = float(saisie.strip().replace(&quot;,&quot;, &quot;.&quot;))
+    except ValueError as erreur:
+        raise ValueError(&quot;Saisissez un nombre, par exemple 2,5.&quot;) from erreur
+    if not math.isfinite(nombre):
+        raise ValueError(&quot;Saisissez un nombre fini.&quot;)
+    return nombre
+
+
+def calculer_carre(saisie: str | None) -&gt; str:
+    &quot;&quot;&quot;Transformer une saisie en résultat affichable.&quot;&quot;&quot;
+    try:
+        resultat = carre(lire_nombre(saisie))
+    except ValueError as erreur:
+        return str(erreur)
+    return str(resultat)</code></pre></details>
+        <h3>Lire le code instruction par instruction</h3>
+        <ol><li>import gradio charge les composants web. L’import relatif apporte la fonction Python du laboratoire.</li><li>fn=calculer_carre passe la fonction elle-même. Interface l’appelle à chaque soumission.</li><li>Les deux Textbox transportent des chaînes. Dans calculer_carre, lire_nombre accepte un point ou une virgule, applique float et rejette NaN et les infinis.</li><li>carre multiplie le nombre par lui-même et vérifie que le résultat reste fini. Le callback convertit le résultat en chaîne et affiche les erreurs de saisie au même endroit.</li><li>Le bloc __main__ appelle lancer pour démarrer le serveur uniquement lors de l’exécution du module. L’adresse 127.0.0.1 limite l’accès à cette machine et share=False désactive le tunnel Gradio.</li></ol>
+        <h3>Trace des données</h3><pre tabindex="0" aria-label="Extrait de code"><code>&quot;-3&quot; (str) → -3.0 (float) → 9.0 (float) → &quot;9.0&quot; (str) → zone Résultat</code></pre>
+        <h2>Expérience guidée</h2><p>Sans lancer l’application, prédisez les sorties pour 5, −3, 0, 2,5 et NaN. Lancez le laboratoire, soumettez chaque valeur et notez le premier endroit où NaN est rejeté. Arrêtez le serveur, rechargez l’adresse et expliquez pourquoi la page ne répond plus.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>25.0, 9.0, 0.0, 6.25, puis « Saisissez un nombre fini. ». Le rejet de NaN intervient dans lire_nombre. Le processus qui répondait au navigateur est arrêté après Ctrl+C.</p></details>
+        <h2>Exercices autonomes</h2><ol><li>Remplacez le carré par le cube. Gardez les messages d’erreur et vérifiez −3, 2,5 et une saisie vide. Expliquez le signe de la sortie.</li><li>Gardez le carré et imposez deux décimales dans Résultat. Vérifiez 2,5 et 5. Identifiez l’étape à modifier pour conserver un retour textuel.</li></ol>
+        <h2>Scénario de débogage</h2><p>Un collègue remplace fn=calculer_carre par fn=calculer_carre(). Le lancement échoue avant l’ouverture du navigateur. Expliquez la différence et corrigez l’appel.</p>
+        <details><summary>Ouvrir les corrections des exercices</summary>
+          <p>Le cube conserve la validation et multiplie le carré par la valeur d’origine. Le format :.2f agit sur la présentation du carré calculé. Dans app.py, importez le callback choisi depuis .corrections et utilisez-le comme fn.</p><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Corrections autonomes du chapitre 1.&quot;&quot;&quot;
+
+import math
+
+from .carre import carre, lire_nombre
+
+
+def calculer_cube(saisie: str | None) -&gt; str:
+    &quot;&quot;&quot;Lire le même format, puis calculer le cube.
+
+    &gt;&gt;&gt; calculer_cube(&quot;-3&quot;)
+    &#x27;-27.0&#x27;
+    &gt;&gt;&gt; calculer_cube(&quot;2,5&quot;)
+    &#x27;15.625&#x27;
+    &gt;&gt;&gt; calculer_cube(&quot;&quot;)
+    &#x27;Saisissez un nombre.&#x27;
+    &quot;&quot;&quot;
+    try:
+        nombre = lire_nombre(saisie)
+        resultat = carre(nombre) * nombre
+        if not math.isfinite(resultat):
+            raise ValueError(&quot;Le cube dépasse la capacité de calcul.&quot;)
+    except ValueError as erreur:
+        return str(erreur)
+    return str(resultat)
+
+
+def calculer_carre_formate(saisie: str | None) -&gt; str:
+    &quot;&quot;&quot;Afficher deux décimales après le calcul.
+
+    &gt;&gt;&gt; calculer_carre_formate(&quot;2,5&quot;)
+    &#x27;6.25&#x27;
+    &gt;&gt;&gt; calculer_carre_formate(&quot;5&quot;)
+    &#x27;25.00&#x27;
+    &gt;&gt;&gt; calculer_carre_formate(&quot;NaN&quot;)
+    &#x27;Saisissez un nombre fini.&#x27;
+    &quot;&quot;&quot;
+    try:
+        return f&quot;{carre(lire_nombre(saisie)):.2f}&quot;
+    except ValueError as erreur:
+        return str(erreur)</code></pre>
+        </details>
+        <details><summary>Ouvrir la correction du débogage</summary><p>Les parenthèses appellent la fonction immédiatement, sans la saisie requise. Rétablissez fn=calculer_carre pour que la valeur arrive lors de la soumission.</p></details>
+        <h2>Quiz de compréhension</h2><form class="quiz">
+      <fieldset><legend>Le navigateur affiche toujours la page après Ctrl+C, mais Calculer échoue. Quelle explication rend compte des deux observations ?</legend><label><input type="radio" name="reponse" required data-retour="Le composant continue de préparer une chaîne. L’arrêt concerne le processus qui reçoit la soumission."> Le composant Textbox a changé le type attendu par Python.</label><label><input type="radio" name="reponse" required data-retour="Exact. L’affichage déjà chargé et le serveur ont des cycles de vie distincts."> La page est encore chargée, mais le processus Python a cessé de répondre.</label><label><input type="radio" name="reponse" required data-retour="La feuille de style gère l’apparence. Dans ce laboratoire, la multiplication s’exécute dans le processus Python."> Le navigateur calcule le carré, mais a perdu le fichier CSS.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Repères et sources</h2><p>Première NSI · langages et programmation, fonctions et types de base. Extension SNT · observer la distinction client-serveur à partir d’une page locale. Gradio est l’outil du parcours.</p>
+        <ul><li><a href="https://gradio.app/docs/gradio/interface">Documentation Gradio</a></li>
+        <li><a href="https://www.education.gouv.fr/bo/19/Special1/MENE1901633A.htm">Programme de première NSI</a></li></ul>
+    
         <p><button type="button" data-chapitre="1">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
       </article>
       <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>

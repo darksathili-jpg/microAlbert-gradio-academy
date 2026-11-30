@@ -11,16 +11,24 @@ THEMES = ["clair", "sombre", "projection"]
 TAILLES = [(1440, 900), (1024, 768), (390, 844)]
 
 
-@pytest.mark.parametrize("ecran", ["index", "chapitre-1", "lab"])
+@pytest.mark.parametrize("ecran", ["index", "chapitre-1", "chapitre-2", "chapitre-3", "lab"])
 @pytest.mark.parametrize("theme", THEMES)
 @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
 def test_rendu(ecran, theme, largeur, hauteur, navigateur, site_local):
     page = navigateur.new_page(viewport={"width": largeur, "height": hauteur})
     erreurs = []
+    externes = []
     page.on("pageerror", lambda erreur: erreurs.append(str(erreur)))
     page.on("console", lambda ligne: erreurs.append(ligne.text) if ligne.type == "error" else None)
     try:
-        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(site_local) else route.abort())
+        def autoriser_local(route):
+            if route.request.url.startswith(site_local):
+                route.continue_()
+            else:
+                externes.append(route.request.url)
+                route.abort()
+
+        page.route("**/*", autoriser_local)
         page.goto(site_local + f"{ecran}.html")
         page.keyboard.press("Tab")
         expect(page.get_by_role("link", name="Aller au contenu")).to_be_focused()
@@ -42,5 +50,20 @@ def test_rendu(ecran, theme, largeur, hauteur, navigateur, site_local):
                 ensure_ascii=False, indent=2), encoding="utf-8")
         assert not audit["violations"], [(v["id"], v["impact"]) for v in audit["violations"]]
         assert not erreurs, erreurs
+        assert not externes, externes
     finally:
         page.close()
+
+
+def auditer_lab(page, nom):
+    page.add_script_tag(path=AXE)
+    audit = page.evaluate("async () => await axe.run({runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']})")
+    dossier = os.environ.get("CAPTURES_WEB")
+    if dossier:
+        base = Path(dossier) / f"gradio-{nom}"
+        page.screenshot(path=base.with_suffix(".png"))
+        base.with_suffix(".json").write_text(json.dumps(
+            {cle: audit[cle] for cle in ["violations", "incomplete"]},
+            ensure_ascii=False, indent=2), encoding="utf-8")
+    graves = [v for v in audit["violations"] if v["impact"] in {"serious", "critical"}]
+    assert not graves, [(v["id"], v["impact"], [n["target"] for n in v["nodes"]]) for v in graves]

@@ -1,6 +1,8 @@
 from pathlib import Path
 from html import escape
 
+from chapitres import CHAPITRES
+
 docs = Path("docs")
 
 def page(fichier, titre, contenu):
@@ -109,7 +111,57 @@ def page_lab(labs):
     </details>
     {labs}""")
 
+def liste(elements, balise="ul"):
+    return f"<{balise}>" + "".join(f"<li>{escape(item)}</li>" for item in elements) + f"</{balise}>"
+
+
+def quiz(question, choix):
+    options = "".join(
+        f'<label><input type="radio" name="reponse" required data-retour="{escape(retour, quote=True)}"> {escape(libelle)}</label>'
+        for libelle, retour in choix
+    )
+    return f"""<form class="quiz">
+      <fieldset><legend>{escape(question)}</legend>{options}</fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>"""
+
+
+def contenu(donnees, numero):
+    dossier = Path("formation") / donnees["dossier"]
+    exemple = code((dossier / "app.py").read_text(encoding="utf-8"))
+    logique = code((dossier / f'{donnees["logique"]}.py').read_text(encoding="utf-8"))
+    corrections = code((dossier / "corrections.py").read_text(encoding="utf-8"))
+    source_gradio = ["interface", "number", "radio"][numero - 1]
+    return f"""
+        <h2>Prérequis et objectifs</h2>
+        <p>{escape(donnees["prerequis"])}</p>{liste(donnees["objectifs"])}
+        <h2>Modèle mental</h2><p>{escape(donnees["mental"])}</p>
+        <h2>Exemple minimal</h2><p><a class="button" href="lab.html#lab-{numero}">Lancer le laboratoire</a></p>
+        {exemple}
+        <details><summary>Lire le calcul et la validation</summary>{logique}</details>
+        <h3>Lire le code instruction par instruction</h3>
+        {liste(donnees["instructions"], "ol")}
+        <h3>Trace des données</h3>{code(donnees["trace"])}
+        <h2>Expérience guidée</h2><p>{escape(donnees["experience"])}</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>{escape(donnees["attendus"])}</p></details>
+        <h2>Exercices autonomes</h2>{liste(donnees["exercices"], "ol")}
+        <h2>Scénario de débogage</h2><p>{escape(donnees["debug"])}</p>
+        <details><summary>Ouvrir les corrections des exercices</summary>
+          <p>{escape(donnees["justification"])}</p>{corrections}
+        </details>
+        <details><summary>Ouvrir la correction du débogage</summary><p>{escape(donnees["solution"])}</p></details>
+        <h2>Quiz de compréhension</h2>{quiz(donnees["question"], donnees["choix"])}
+        <h2>Repères et sources</h2><p>{escape(donnees["programme"])}</p>
+        <ul><li><a href="https://gradio.app/docs/gradio/{source_gradio}">Documentation Gradio</a></li>
+        <li><a href="https://www.education.gouv.fr/bo/19/Special1/MENE1901633A.htm">Programme de première NSI</a></li></ul>
+    """
+
+
 if __name__ == "__main__":
-    for i in range(1, 4):
-        chapitre(i, '<h2>Expérience guidée</h2><p>Prédisez le résultat, puis ouvrez le laboratoire pour le vérifier.</p>')
-    page_lab(laboratoire(1, "formation.01_fondamentaux.app", "Essayez 5, puis -3. Observez le résultat affiché."))
+    for i, donnees in enumerate(CHAPITRES, 1):
+        chapitre(i, contenu(donnees, i))
+    page_lab("".join(
+        laboratoire(i, f'formation.{donnees["dossier"]}.app', descriptions[i - 1])
+        for i, donnees in enumerate(CHAPITRES, 1)
+    ))
