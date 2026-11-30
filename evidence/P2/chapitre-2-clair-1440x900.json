@@ -1,0 +1,75 @@
+{
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "aria-prohibited-attr",
+      "impact": "serious",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "description": "Ensure ARIA attributes are not prohibited for an element's role",
+      "help": "Elements must only use permitted ARIA attributes",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [
+            {
+              "id": "aria-prohibited-attr",
+              "data": {
+                "role": null,
+                "nodeName": "pre",
+                "messageKey": "noRoleSingular",
+                "prohibited": [
+                  "aria-label"
+                ]
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute is not well supported on \"pre\" elements with no valid role attribute."
+            }
+          ],
+          "impact": "serious",
+          "html": "<pre tabindex=\"0\" aria-label=\"Extrait de code\">",
+          "target": [
+            "pre:nth-child(11)"
+          ],
+          "failureSummary": "Fix all of the following:\n  aria-label attribute is not well supported on \"pre\" elements with no valid role attribute."
+        },
+        {
+          "any": [],
+          "all": [],
+          "none": [
+            {
+              "id": "aria-prohibited-attr",
+              "data": {
+                "role": null,
+                "nodeName": "pre",
+                "messageKey": "noRoleSingular",
+                "prohibited": [
+                  "aria-label"
+                ]
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute is not well supported on \"pre\" elements with no valid role attribute."
+            }
+          ],
+          "impact": "serious",
+          "html": "<pre tabindex=\"0\" aria-label=\"Extrait de code\"><code>0 → 0.0 → (32.0, « Conversion effectuée. ») → Température (°F) et État</code></pre>",
+          "target": [
+            "pre:nth-child(16)"
+          ],
+          "failureSummary": "Fix all of the following:\n  aria-label attribute is not well supported on \"pre\" elements with no valid role attribute."
+        }
+      ]
+    }
+  ]
+}

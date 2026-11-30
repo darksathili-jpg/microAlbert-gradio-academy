@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /workspace/microalbert-gradio-academy/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/microalbert-gradio-academy
+plugins: platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_lab_carre.py::test_lab_carre PASSED                           [ 33%]
+tests/test_labs_pilote.py::test_lab_conversion PASSED                    [ 66%]
+tests/test_labs_pilote.py::test_lab_statistiques PASSED                  [100%]
+
+============================== 3 passed in 7.83s ===============================

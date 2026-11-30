@@ -1,0 +1,4 @@
+E       AssertionError: [('color-contrast', 'serious', [['.primary'], ['.run-history'], ['.show-api'], ['.built-with'], ['.settings']])]
+E       AssertionError: [('color-contrast', 'serious', [['.primary'], ['.run-history'], ['.show-api'], ['.built-with'], ['.settings']])]
+E       AssertionError: [('color-contrast', 'serious', [['.primary'], ['.run-history'], ['.show-api'], ['.built-with'], ['.settings']])]
+======================== 3 failed, 81 passed in 33.81s =========================
