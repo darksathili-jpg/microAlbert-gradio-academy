@@ -3,8 +3,9 @@ from html import escape
 
 from chapitres import CHAPITRES
 from p3_a import CHAPITRES_A
+from p3_b import CHAPITRES_B
 
-SUITE = CHAPITRES_A
+SUITE = CHAPITRES_A + CHAPITRES_B
 
 docs = Path("docs")
 

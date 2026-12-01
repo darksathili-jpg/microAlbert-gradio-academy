@@ -1,0 +1,11 @@
+HTTP 200 index
+HTTP 200 lab.html
+HTTP 200 chapitre-1.html
+HTTP 200 chapitre-2.html
+HTTP 200 chapitre-3.html
+HTTP 200 chapitre-4.html
+HTTP 200 chapitre-5.html
+HTTP 200 chapitre-6.html
+HTTP 200 chapitre-7.html
+HTTP 200 chapitre-8.html
+SHA-256 vérifié dans un navigateur sans connexion 7ffd6551eb154c7dbe4fd6f7e4ae31aa830677e671368a363939eea90649d18d

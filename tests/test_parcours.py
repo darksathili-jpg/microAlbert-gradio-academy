@@ -38,14 +38,14 @@ def test_recherche_progression_quiz(navigateur, site_local):
         page.goto(site_local)
         recherche = page.get_by_role("searchbox")
         recherche.fill("carre")
-        expect(page.get_by_role("link", name="Lire le chapitre 1")).to_be_visible()
-        expect(page.get_by_role("link", name="Lire le chapitre 2")).to_be_hidden()
+        expect(page.get_by_role("link", name="Lire le chapitre 1", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Lire le chapitre 2", exact=True)).to_be_hidden()
         recherche.fill("introuvable")
         expect(page.get_by_text("Aucun chapitre.")).to_be_visible()
         recherche.fill("")
         page.get_by_role("combobox", name="Affichage").select_option("sombre")
         for numero, bonne_reponse in enumerate([1, 2, 0], 1):
-            page.get_by_role("link", name=f"Lire le chapitre {numero}").click()
+            page.get_by_role("link", name=f"Lire le chapitre {numero}", exact=True).click()
             expect(page.locator("html")).to_have_attribute("data-theme", "sombre")
             quiz = page.locator(".quiz")
             for position in range(3):

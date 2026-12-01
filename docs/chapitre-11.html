@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appeler un service REST de façon robuste · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 11</p>
+        <h1>Appeler un service REST de façon robuste</h1>
+        <p class="lead">Travaillez avec un vrai échange HTTP contre un service météo local fictif.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir lire un dictionnaire et traiter une exception.</p><ul><li>Identifier URL, paramètres, statut et corps JSON.</li><li>Distinguer délai, refus HTTP et schéma inattendu.</li></ul>
+        <h2>Cours</h2><p>Le laboratoire effectue une vraie requête HTTP en boucle locale. Le serveur météo contient des données fictives et des scénarios déterministes. Le formulaire ne choisit jamais l’adresse du serveur : il ne fournit que des valeurs validées, encodées comme paramètres.</p><p>Un succès HTTP signifie que le transport a fourni un corps, mais le contenu peut rester ininterprétable. raise_for_status distingue le refus HTTP de la lecture JSON. La validation métier vérifie ensuite qu’une température entière est réellement présente.</p><p>Un délai borné évite de conserver un worker en attente indéfinie. Le traitement ne renvoie ni détails de connexion ni trace d’exception à l’utilisateur. Les tests injectent un transport pour reproduire des états rares, et le laboratoire couvre aussi la vraie boucle HTTP.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Dropdown → ville et scénario autorisés</li><li>GET /temperature → serveur fictif local</li><li>Statut → JSON → structure attendue</li><li>Message utilisable par le navigateur</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-11">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Client HTTP borné et serveur d’exercice en boucle locale.&quot;&quot;&quot;
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from threading import Thread
+
+import gradio as gr
+import httpx
+from formation.presentation import lancer
+
+REPERTOIRE = {&quot;Brest&quot;: 14, &quot;Lille&quot;: 12}
+SCENARIOS = {&quot;Normal&quot;: &quot;ok&quot;, &quot;Indisponible&quot;: &quot;503&quot;, &quot;Contenu invalide&quot;: &quot;invalide&quot;}
+
+
+def lire_temperature(client: httpx.Client, ville: str, scenario: str) -&gt; str:
+    if ville not in REPERTOIRE or scenario not in SCENARIOS:
+        return &quot;Choix inconnu.&quot;
+    try:
+        reponse = client.get(&quot;/temperature&quot;, params={&quot;ville&quot;: ville, &quot;scenario&quot;: SCENARIOS[scenario]})
+        reponse.raise_for_status()
+        resultat = reponse.json()
+    except httpx.TimeoutException:
+        return &quot;Délai dépassé.&quot;
+    except httpx.HTTPStatusError as erreur:
+        return f&quot;Service indisponible (HTTP {erreur.response.status_code}).&quot;
+    except httpx.RequestError:
+        return &quot;Connexion impossible.&quot;
+    except ValueError:
+        return &quot;Réponse JSON invalide.&quot;
+    temperature = resultat.get(&quot;temperature&quot;) if isinstance(resultat, dict) else None
+    if type(temperature) is not int:
+        return &quot;Structure JSON invalide.&quot;
+    return f&quot;{ville} : {temperature} °C (donnée fictive).&quot;
+
+
+class MeteoFictive(BaseHTTPRequestHandler):
+    def do_GET(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        route = urlsplit(self.path)
+        params = parse_qs(route.query)
+        ville = params.get(&quot;ville&quot;, [&quot;&quot;])[0]
+        cas = params.get(&quot;scenario&quot;, [&quot;&quot;])[0]
+        if route.path != &quot;/temperature&quot; or ville not in REPERTOIRE:
+            statut, corps = 404, b&quot;{}&quot;
+        elif cas == &quot;503&quot;:
+            statut, corps = 503, b&quot;{}&quot;
+        elif cas == &quot;invalide&quot;:
+            statut, corps = 200, b&quot;?&quot;
+        else:
+            statut, corps = 200, json.dumps({&quot;temperature&quot;: REPERTOIRE[ville]}).encode()
+        self.send_response(statut)
+        self.send_header(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        self.send_header(&quot;Content-Length&quot;, str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def log_message(self, format, *args):
+        return
+
+
+@contextmanager
+def service_fictif():
+    with ThreadingHTTPServer((&quot;127.0.0.1&quot;, 0), MeteoFictive) as service:
+        fil = Thread(target=service.serve_forever, daemon=True)
+        fil.start()
+        try:
+            yield f&quot;http://127.0.0.1:{service.server_port}&quot;
+        finally:
+            service.shutdown()
+            fil.join()
+
+
+def creer(client: httpx.Client):
+    with gr.Blocks(title=&quot;Client REST et réponses invalides&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Client REST et réponses invalides\nService météo fictif sur cette machine.&quot;)
+        ville = gr.Dropdown(list(REPERTOIRE), value=&quot;Brest&quot;, label=&quot;Ville&quot;)
+        scenario = gr.Dropdown(list(SCENARIOS), value=&quot;Normal&quot;, label=&quot;Scénario&quot;)
+        bouton = gr.Button(&quot;Interroger le service&quot;, variant=&quot;primary&quot;)
+        resultat = gr.Textbox(label=&quot;Réponse&quot;, interactive=False)
+        bouton.click(lambda v, s: lire_temperature(client, v, s), [ville, scenario], resultat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    with service_fictif() as adresse, httpx.Client(base_url=adresse, timeout=1, trust_env=False) as client:
+        lancer(creer(client))</code></pre></details>
+        <h2>Expérience guidée</h2><p>Interrogez Brest puis Lille. Répétez en mode Indisponible puis Contenu invalide. Identifiez à quelle étape chaque scénario s’arrête.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Brest et Lille affichent 14 °C et 12 °C en mode Normal. Un 503 produit un message de service. Un corps invalide en HTTP 200 produit un message JSON.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez une ville dans le répertoire et vérifiez qu’elle est disponible côté serveur et côté liste de choix.</li><li>Ajoutez un scénario où le serveur répond avec un JSON valide sans température, puis testez le message de structure.</li></ol>
+        <h2>Débogage</h2><p>Le serveur renvoie HTTP 200 et le programme échoue. Distinguez JSON illisible et structure lisible mais inattendue.</p>
+        <h2>Défi autonome</h2><p>Ajoutez un test de délai via MockTransport sans introduire de temporisation ni accès à Internet.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Pour le scénario de structure, renvoyez {} avec HTTP 200. Pour le délai, faites lever httpx.ReadTimeout par le MockTransport. Ces deux cas doivent donner des messages différents.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Pourquoi tester la structure après reponse.json() ?</legend><label><input type="radio" name="reponse" required data-retour="Le statut ne décrit pas les champs du corps."> HTTP 200 garantit le champ temperature.</label><label><input type="radio" name="reponse" required data-retour="Exact. La lecture JSON ne vérifie pas le contrat métier."> Un objet JSON valide peut porter d’autres champs ou types.</label><label><input type="radio" name="reponse" required data-retour="json() décode des types Python ordinaires."> json() attend toujours un modèle pandas.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/dropdown.py">Dropdown</a></li><li><a href="https://www.python-httpx.org/quickstart/">HTTPX</a></li><li><a href="https://docs.python.org/3.12/library/http.server.html">http.server Python 3.12</a></li></ul>
+
+        <p><button type="button" data-chapitre="11">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html" aria-current="page">Appeler un service REST de façon robuste</a></li></ul>
+        <a href="lab.html#lab-11">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

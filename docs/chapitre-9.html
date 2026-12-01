@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracer et lire un graphique · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 9</p>
+        <h1>Tracer et lire un graphique</h1>
+        <p class="lead">Construisez des séries numériques et vérifiez ce que le tracé représente.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir créer une liste, appeler sin et relier deux entrées à un callback.</p><ul><li>Construire une table de n couples (x, y) en incluant les extrémités.</li><li>Expliquer pourquoi le maximum échantillonné peut être inférieur à l’amplitude.</li></ul>
+        <h2>Cours</h2><p>LinePlot reçoit une table pandas. Les arguments x et y désignent les colonnes utilisées pour les axes. Ici x est mesuré en radians et y vaut amplitude × sin(x). Maintenez les noms et unités ensemble : un tracé en degrés exige une conversion avant le calcul.</p><p>Avec n points et les deux extrémités incluses, il existe n − 1 intervalles. La ligne relie les observations échantillonnées. Entre deux observations, on voit une interpolation graphique et non un nouvel appel à la fonction.</p><p>Un petit nombre d’échantillons peut cacher les crêtes. Le bilan numérique rapporte le maximum des valeurs effectivement calculées. Il fournit aussi une lecture du résultat indépendante du tracé.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Number pour amplitude et points → callback</li><li>Grille x → appliquer sin → DataFrame(x, y)</li><li>LinePlot(x, y) + bilan numérique</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-9">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Échantillonner une fonction sur un domaine borné.&quot;&quot;&quot;
+import math
+import pandas as pd
+import gradio as gr
+from formation.presentation import lancer
+
+
+def echantillonner(amplitude: float | None, points: int | None) -&gt; pd.DataFrame:
+    if amplitude is None or points is None or not math.isfinite(amplitude) or not 0 &lt;= amplitude &lt;= 5 or not 3 &lt;= points &lt;= 101:
+        raise ValueError(&quot;Échantillonnage hors limites.&quot;)
+    # Inclure les deux extrémités, donc diviser par le nombre d’intervalles.
+    x = [-math.pi + 2 * math.pi * i / (points - 1) for i in range(points)]
+    return pd.DataFrame({&quot;x&quot;: x, &quot;y&quot;: [amplitude * math.sin(t) for t in x]})
+
+
+def creer():
+    with gr.Blocks(title=&quot;Échantillonner un sinus&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Échantillonner un sinus&quot;)
+        amplitude = gr.Number(value=1, label=&quot;Amplitude&quot;)
+        points = gr.Number(value=21, precision=0, label=&quot;Points&quot;)
+        bouton = gr.Button(&quot;Tracer&quot;, variant=&quot;primary&quot;)
+        graphe = gr.LinePlot(x=&quot;x&quot;, y=&quot;y&quot;, label=&quot;Sinus échantillonné&quot;, x_title=&quot;Angle (rad)&quot;, y_title=&quot;Valeur&quot;)
+        bilan = gr.Textbox(label=&quot;Bilan numérique&quot;, interactive=False)
+
+        def tracer(a, n):
+            try:
+                donnees = echantillonner(a, n)
+            except ValueError as erreur:
+                return None, str(erreur)
+            maximum = donnees[&quot;y&quot;].abs().max()
+            return donnees, f&quot;{len(donnees)} points, maximum absolu observé : {maximum:.3f}.&quot;
+
+        bouton.click(tracer, [amplitude, points], [graphe, bilan])
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Tracez avec 3 points et amplitude 1, puis 5 points, puis 21. Prédisez lesquels incluent ±π/2. Testez enfin l’amplitude zéro.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Avec 3 points, le maximum affiché vaut 0.000 à l’arrondi près. Avec 5 et 21 points, il vaut 1.000. Une amplitude zéro donne une droite horizontale.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Remplacez le sinus par le cosinus et vérifiez le point x = 0.</li><li>Ajoutez un bilan de l’espacement entre deux points et vérifiez qu’il est constant.</li></ol>
+        <h2>Débogage</h2><p>Le tracé disparaît après le renommage de x en angle. Expliquez le lien entre le DataFrame et les arguments du composant.</p>
+        <h2>Défi autonome</h2><p>Tracez sur un intervalle [a, b] réglable. Écrivez un test qui rejette b ≤ a et vérifiez les deux extrémités.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Déclarez x=&#x27;angle&#x27; dans LinePlot quand la colonne est renommée. Pour un intervalle général, échantillonnez a + (b − a) × i/(n − 1) pour i de 0 à n − 1. Conservez un bilan indépendant du tracé.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel risque présente un tracé du sinus avec seulement −π, 0 et π ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. Les trois échantillons sont nuls au bruit numérique près."> Il peut donner l’impression que le sinus est nul sur tout l’intervalle.</label><label><input type="radio" name="reponse" required data-retour="Gradio reçoit des valeurs calculées, sans conversion trigonométrique."> Le sinus est converti en degrés par Gradio.</label><label><input type="radio" name="reponse" required data-retour="Une table ne contient que les observations calculées."> Le DataFrame déduit les crêtes manquantes.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/native_plot.py">LinePlot</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/number.py">Number</a></li><li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html">DataFrame</a></li></ul>
+
+        <p><button type="button" data-chapitre="9">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html" aria-current="page">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li></ul>
+        <a href="lab.html#lab-9">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

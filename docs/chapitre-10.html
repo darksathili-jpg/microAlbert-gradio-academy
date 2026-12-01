@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traiter des pixels et un masque · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 10</p>
+        <h1>Traiter des pixels et un masque</h1>
+        <p class="lead">Segmentez un dégradé RVB synthétique par seuillage.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Connaître les listes imbriquées et les comparaisons numériques.</p><ul><li>Associer la forme (hauteur, largeur, 3) à une image RVB.</li><li>Prédire le nombre de pixels satisfaisant un seuil inclusif.</li></ul>
+        <h2>Cours</h2><p>Un tableau d’image RVB code un pixel avec trois octets. L’ordre des axes est ligne, colonne, canal. NumPy permet de sélectionner le canal rouge avec pixels[:, :, 0]. Le passage par Pillow attache un mode d’image à ces données.</p><p>Une comparaison de tableau produit un booléen par pixel. Exprimer le masque avec des valeurs 0 ou 255 rend la sélection visible. Le nombre retenu doit être calculé sur les booléens : la somme brute du masque blanc serait multipliée par 255.</p><p>Le laboratoire crée un dégradé déterministe en mémoire. Aucun fichier élève n’est demandé. Gradio affiche l’image synthétique, son masque et une mesure textuelle que l’on peut vérifier sans interprétation de couleur.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Tableau uint8 (64, 256, 3)</li><li>Canal rouge (64, 256)</li><li>Comparaison ≥ seuil → booléens</li><li>Masque blanc/noir + nombre retenu</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-10">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Produire et segmenter une image RVB synthétique.&quot;&quot;&quot;
+import numpy as np
+from PIL import Image
+import gradio as gr
+from formation.presentation import lancer
+
+
+def segmenter(seuil: int | None) -&gt; tuple[Image.Image, Image.Image, str]:
+    if seuil is None or not 0 &lt;= seuil &lt;= 255:
+        raise ValueError(&quot;Seuil hors limites.&quot;)
+    pixels = np.zeros((64, 256, 3), dtype=np.uint8)
+    pixels[:, :, 0] = np.arange(256, dtype=np.uint8)
+    pixels[:, :, 1] = 50
+    pixels[:, :, 2] = 150
+    # Comparer la composante rouge, sans convertir en niveaux de gris.
+    retenus = pixels[:, :, 0] &gt;= seuil
+    masque = np.where(retenus, 255, 0).astype(np.uint8)
+    return Image.fromarray(pixels), Image.fromarray(masque), f&quot;{int(retenus.sum())} pixels retenus.&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Un masque sur des pixels RVB&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Un masque sur des pixels RVB&quot;)
+        seuil = gr.Number(value=128, precision=0, label=&quot;Seuil rouge&quot;)
+        bouton = gr.Button(&quot;Segmenter&quot;, variant=&quot;primary&quot;)
+        source = gr.Image(format=&quot;png&quot;, label=&quot;Dégradé synthétique&quot;, interactive=False, buttons=[], alt_text=&quot;Dégradé synthétique du canal rouge.&quot;)
+        masque = gr.Image(format=&quot;png&quot;, label=&quot;Masque binaire&quot;, interactive=False, buttons=[], alt_text=&quot;Masque : les pixels retenus sont blancs.&quot;)
+        bilan = gr.Textbox(label=&quot;Nombre de pixels retenus&quot;, interactive=False)
+        def analyser(valeur):
+            try:
+                return segmenter(valeur)
+            except ValueError as erreur:
+                return None, None, str(erreur)
+
+        bouton.click(analyser, seuil, [source, masque, bilan])
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Essayez les seuils 0, 128 et 255. Prédisez combien de colonnes restent blanches. Comparez au nombre de pixels affiché.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Le seuil 0 garde 16 384 pixels. À 128, il en reste 8 192. À 255, une seule colonne de 64 pixels reste blanche.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez une sélection inverse avec un seuil strictement inférieur.</li><li>Construisez le même masque sur le canal vert constant et expliquez pourquoi la transition est abrupte.</li></ol>
+        <h2>Débogage</h2><p>Le code affiche 2 088 960 pixels pour un demi-masque. Expliquez la relation avec 8 192.</p>
+        <h2>Défi autonome</h2><p>Combinez deux conditions sur la couleur avec &amp; et des parenthèses. Testez un masque totalement vide et un masque totalement plein.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Sommez les booléens avant conversion vers 0 ou 255. Pour inverser sans chevauchement avec ≥, utilisez &lt;. Pour le canal vert constant 50, tous les pixels satisfont ≥ 50 et aucun ne satisfait ≥ 51.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel objet faut-il sommer pour obtenir directement le nombre de pixels retenus ?</legend><label><input type="radio" name="reponse" required data-retour="Cette somme cumule des intensités."> Le canal rouge.</label><label><input type="radio" name="reponse" required data-retour="Il multiplie le nombre de blancs par 255."> Le masque en 0 et 255.</label><label><input type="radio" name="reponse" required data-retour="Exact. Chaque True contribue 1."> Le tableau de booléens.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/image.py">Image</a></li><li><a href="https://numpy.org/doc/stable/reference/routines.logic.html">NumPy : opérations logiques</a></li><li><a href="https://pillow.readthedocs.io/en/stable/reference/Image.html">Pillow Image</a></li></ul>
+
+        <p><button type="button" data-chapitre="10">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html" aria-current="page">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li></ul>
+        <a href="lab.html#lab-10">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>
