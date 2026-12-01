@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isoler l’état par session · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 7</p>
+        <h1>Isoler l’état par session</h1>
+        <p class="lead">Comparez l’état d’un compteur dans deux sessions.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir lire une fonction qui retourne un tuple.</p><ul><li>Distinguer état visible, état de session et variable globale.</li><li>Reproduire l’isolation avec deux contextes de navigateur.</li></ul>
+        <h2>Cours</h2><p>State conserve une valeur Gradio au niveau de la session sur le serveur. Le champ visible affiche une représentation de cette valeur. Le callback lit l’état, calcule sa prochaine valeur et renvoie deux sorties distinctes. Une variable globale dans le processus serait partagée entre les utilisateurs.</p><p>Les valeurs initiales de State doivent être copiables. Pour un objet mutable, créez une nouvelle valeur ou copiez explicitement les parties modifiées. L’état serveur n’est ni une base de données ni une identité authentifiée et ne doit pas servir de permission d’accès.</p><p>Deux boutons qui modifient la même donnée peuvent être mis dans le même groupe de concurrence. Dans cet exemple, cela sérialise les événements Ajouter et Réinitialiser dans ce processus. Cela ne coordonne pas plusieurs processus ou machines.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Session A → State A = 0 → Ajouter → A = 1</li><li>Session B → State B = 0</li><li>Sorties d’Ajouter → nouveau State + texte visible</li><li>Réinitialiser → nouvelle valeur 0 pour cette session</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-7">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Compteur avec état propre à chaque session.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+
+def incrementer(compteur: int) -&gt; tuple[int, str]:
+    nouveau = min(compteur + 1, 10)
+    return nouveau, str(nouveau)
+
+
+def creer():
+    with gr.Blocks(title=&quot;État et sessions&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# État et sessions&quot;)
+        compteur = gr.State(0)
+        affiche = gr.Textbox(value=&quot;0&quot;, label=&quot;Compteur&quot;, interactive=False)
+        ajouter = gr.Button(&quot;Ajouter&quot;, variant=&quot;primary&quot;)
+        reset = gr.Button(&quot;Réinitialiser&quot;)
+        # On renvoie l’état et sa représentation visible comme deux sorties.
+        ajouter.click(incrementer, compteur, [compteur, affiche], concurrency_limit=1, concurrency_id=&quot;compteur&quot;)
+        reset.click(lambda: (0, &quot;0&quot;), [], [compteur, affiche], concurrency_id=&quot;compteur&quot;)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Ouvrez deux contextes de navigation. Cliquez deux fois sur Ajouter dans A, puis une fois dans B. Réinitialisez A. Atteignez ensuite la borne 10 dans B.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>A et B affichent 2 et 1. Après reset, seul A retourne à zéro. B sature à 10.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Changez le pas du compteur à deux en conservant la saturation.</li><li>Ajoutez un bouton Retirer avec une borne basse à zéro. Gardez les mêmes sorties, limite et groupe de concurrence.</li></ol>
+        <h2>Débogage</h2><p>Les deux utilisateurs voient le même compteur après avoir remplacé State par une variable globale. Expliquez le partage.</p>
+        <h2>Défi autonome</h2><p>Ajoutez un historique court des trois dernières valeurs par session. Utilisez une nouvelle liste lors de chaque mise à jour.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Réintroduisez State en entrée et en sortie. Pour l’historique, calculez (historique + [nouvelle_valeur])[-3:] et renvoyez cette nouvelle liste dans un autre State.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quelle observation démontre l’isolation du compteur ?</legend><label><input type="radio" name="reponse" required data-retour="Cette observation ne compare qu’une session."> L’affichage de la session A passe à 2.</label><label><input type="radio" name="reponse" required data-retour="Exact. Une écriture dans A ne change pas l’état de B."> B garde sa valeur après la réinitialisation de A.</label><label><input type="radio" name="reponse" required data-retour="Un processus peut conserver plusieurs états de session distincts."> Le serveur a un seul processus.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/state.py">Implémentation de State</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Groupes de concurrence</a></li></ul>
+
+        <p><button type="button" data-chapitre="7">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html" aria-current="page">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li></ul>
+        <a href="lab.html#lab-7">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ordonner les événements · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 5</p>
+        <h1>Ordonner les événements</h1>
+        <p class="lead">Séparez modification, validation et calcul.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir lire un graphe Blocks et lever une exception Python.</p><ul><li>Distinguer .input et .change.</li><li>Prédire l’effet d’un échec sur un maillon .success.</li></ul>
+        <h2>Cours</h2><p>Chaque événement possède un déclencheur et une politique de file. input se produit après une interaction avec le composant. change peut aussi réagir à une mise à jour provoquée par un callback. Une dépendance légère peut utiliser queue=False, mais ce choix ne synchronise pas ses effets avec les opérations mises en file.</p><p>Une étape intermédiaire stocke dans State la valeur effectivement validée. success enregistre une dépendance qui s’exécute après une validation réussie. then s’exécute aussi après un échec. Ainsi le double est produit à partir du résultat de la validation, même si le champ a été modifié entre-temps.</p><p>Laissez les callbacks déclenchés fréquemment petits et sans effet durable. Une erreur de validation doit expliquer comment corriger la saisie. Dans ce laboratoire, le dernier résultat valide reste visible après l’échec, conformément à son libellé.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Édition utilisateur → .input → indicateur de brouillon</li><li>Clic → validation → State</li><li>Succès → calcul → résultat</li><li>Échec → message, calcul non déclenché</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-5">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Changement de valeur et enchaînement conditionnel.&quot;&quot;&quot;
+import math
+import gradio as gr
+from formation.presentation import lancer
+
+
+def verifier(nombre: float | None) -&gt; float:
+    if nombre is None or not math.isfinite(nombre) or not 0 &lt;= nombre &lt;= 100:
+        raise gr.Error(&quot;Saisissez une valeur entre 0 et 100.&quot;, visible=False, print_exception=False)
+    return nombre
+
+
+def calculer(nombre: float) -&gt; str:
+    return f&quot;{2 * nombre:g}&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Événements et dépendances&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Événements et dépendances&quot;)
+        nombre = gr.Number(label=&quot;Valeur&quot;)
+        indication = gr.Textbox(label=&quot;Brouillon&quot;, interactive=False)
+        bouton = gr.Button(&quot;Valider et calculer&quot;, variant=&quot;primary&quot;)
+        valeur_validee = gr.State()
+        etat = gr.Textbox(label=&quot;Validation&quot;, interactive=False)
+        sortie = gr.Textbox(label=&quot;Dernier calcul réussi&quot;, interactive=False)
+        # input réagit aux interventions de l’utilisateur, sans lancer le calcul.
+        nombre.input(lambda x: &quot;Brouillon modifié&quot;, nombre, indication, queue=False)
+        validation = bouton.click(verifier, nombre, valeur_validee)
+        validation.success(calculer, valeur_validee, sortie)
+        validation.success(lambda: &quot;Valeur acceptée.&quot;, [], etat)
+        validation.failure(lambda: &quot;Saisissez une valeur entre 0 et 100.&quot;, [], etat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Tapez 25 sans cliquer, puis validez. Soumettez 101. Corrigez avec 0 et validez de nouveau.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>L’édition renseigne le brouillon. Les calculs réussis affichent 50 puis 0. La saisie 101 déclenche une erreur et conserve 50.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Modifiez le calcul pour obtenir le triple, en gardant la validation distincte.</li><li>Affichez une confirmation supplémentaire uniquement après succès. Identifiez sur quel événement attacher cette mise à jour.</li></ol>
+        <h2>Débogage</h2><p>Après une saisie invalide, le résultat s’actualise avec l’ancienne valeur validée. Comparez then et success.</p>
+        <h2>Défi autonome</h2><p>Ajoutez un indicateur d’échec distinct avec failure et faites une trace des dépendances sur 25, 101 et 0.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Attachez le calcul avec success. Pour un indicateur indépendant, attachez failure à la validation, et effacez l’indicateur avec success. Vérifiez que la sortie de calcul garde le dernier succès après 101.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quelle liaison empêche la conversion après une exception de validation ?</legend><label><input type="radio" name="reponse" required data-retour="then se déclenche aussi en cas d’échec."> validation.then(calculer, …)</label><label><input type="radio" name="reponse" required data-retour="L’édition ne garantit pas que la validation a réussi."> nombre.input(calculer, …)</label><label><input type="radio" name="reponse" required data-retour="Exact. success attend la réussite du maillon précédent."> validation.success(calculer, …)</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Événements et dépendances</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/state.py">État intermédiaire</a></li></ul>
+
+        <p><button type="button" data-chapitre="5">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html" aria-current="page">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li></ul>
+        <a href="lab.html#lab-5">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

@@ -2,6 +2,9 @@ from pathlib import Path
 from html import escape
 
 from chapitres import CHAPITRES
+from p3_a import CHAPITRES_A
+
+SUITE = CHAPITRES_A
 
 docs = Path("docs")
 
@@ -44,7 +47,9 @@ descriptions = [
     "Convertissez des Celsius en Fahrenheit et validez la valeur reçue.",
     "Distribuez un résultat Python entre plusieurs composants Gradio.",
 ]
-fichiers = [f"chapitre-{i}.html" for i in range(1, 4)]
+noms += [c["titre"] for c in SUITE]
+descriptions += [c["resume"] for c in SUITE]
+fichiers = [f"chapitre-{i}.html" for i in range(1, len(noms) + 1)]
 cartes = "".join(
     f'<article class="card"><h3>{nom}</h3><p>{description}</p><a href="{fichier}">Lire le chapitre {i}</a></article>'
     for i, (nom, description, fichier) in enumerate(zip(noms, descriptions, fichiers), 1)
@@ -55,7 +60,7 @@ page("index.html", "Accueil", f"""
       <div>
         <p class="eyebrow">Parcours enseignant · Première NSI</p>
         <h1>De Python<br>à Gradio<span aria-hidden="true">.</span></h1>
-        <p class="lead">Construisez trois interfaces locales et suivez le trajet des données, du formulaire à la fonction Python.</p>
+        <p class="lead">Construisez des applications locales et suivez le trajet des données, du formulaire à la fonction Python.</p>
         <p><a class="button" href="chapitre-1.html">Commencer le parcours</a></p>
       </div>
       <div class="diagram" aria-label="Trajet des données dans le premier laboratoire">
@@ -66,16 +71,17 @@ page("index.html", "Accueil", f"""
       </div>
     </section>
     <section id="chapitres" aria-labelledby="titre-chapitres">
-      <h2 id="titre-chapitres">Les trois chapitres du pilote</h2>
+      <h2 id="titre-chapitres">Les chapitres de la formation</h2>
       <div class="search"><label for="recherche">Rechercher parmi les chapitres</label>
         <input id="recherche" type="search" aria-controls="liste-chapitres"><span id="resultats" role="status"></span>
       </div>
       <div id="liste-chapitres" class="grid">{cartes}</div>
-      <div class="search"><span id="progression" role="status"></span><button type="button" id="reinitialiser">Réinitialiser la progression</button></div>
+      <div class="search"><span id="progression" data-total="{len(noms)}" role="status"></span><button type="button" id="reinitialiser">Réinitialiser la progression</button></div>
     </section>""")
 
 def chapitre(numero, corps):
     nom = noms[numero - 1]
+    navigation = zip(noms[:3], fichiers[:3]) if numero <= 3 else zip(noms, fichiers)
     page(fichiers[numero - 1], nom, f"""
     <div class="lesson">
       <article>
@@ -86,7 +92,7 @@ def chapitre(numero, corps):
         <p><button type="button" data-chapitre="{numero}">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
       </article>
       <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
-        <ul>{"".join(f'<li><a href="{f}"' + (' aria-current="page"' if i == numero else '') + f'>{n}</a></li>' for i, (n, f) in enumerate(zip(noms, fichiers), 1))}</ul>
+        <ul>{"".join(f'<li><a href="{f}"' + (' aria-current="page"' if i == numero else '') + f'>{n}</a></li>' for i, (n, f) in enumerate(navigation, 1))}</ul>
         <a href="lab.html#lab-{numero}">Ouvrir les instructions du laboratoire</a>
       </aside>
     </div>""")
@@ -168,10 +174,41 @@ def contenu(donnees, numero):
     """
 
 
+def contenu_p3(d, numero):
+    presentation = "".join(f"<p>{escape(p)}</p>" for p in d["cours"])
+    schema = liste(d["schema"], "ol")
+    chemin = Path(f"formation/p3/c{numero:02}.py")
+    version = "https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/"
+    liens = "".join(
+        f'<li><a href="{escape(chemin if chemin.startswith("https://") else version + chemin)}">{escape(titre)}</a></li>'
+        for titre, chemin in d["sources"]
+    )
+    return f"""
+        <h2>Prérequis et objectifs</h2><p>{escape(d["prerequis"])}</p>{liste(d["objectifs"])}
+        <h2>Cours</h2>{presentation}
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption>{schema}</figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-{numero}">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary>{code(chemin.read_text(encoding="utf-8"))}</details>
+        <h2>Expérience guidée</h2><p>{escape(d["experience"])}</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>{escape(d["attendu"])}</p></details>
+        <h2>Exercices progressifs</h2>{liste(d["exercices"], "ol")}
+        <h2>Débogage</h2><p>{escape(d["debug"])}</p>
+        <h2>Défi autonome</h2><p>{escape(d["defi"])}</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>{escape(d["correction"])}</p></details>
+        <h2>Évaluation</h2>{quiz(d["question"], d["choix"])}
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul>{liens}</ul>
+    """
+
+
 if __name__ == "__main__":
     for i, donnees in enumerate(CHAPITRES, 1):
         chapitre(i, contenu(donnees, i))
+    for i, donnees in enumerate(SUITE, 4):
+        chapitre(i, contenu_p3(donnees, i))
+    modules = [f'formation.{d["dossier"]}.app' for d in CHAPITRES]
+    modules += [f"formation.p3.c{i:02}" for i in range(4, len(noms) + 1)]
     page_lab("".join(
-        laboratoire(i, f'formation.{donnees["dossier"]}.app', descriptions[i - 1])
-        for i, donnees in enumerate(CHAPITRES, 1)
+        laboratoire(i, module, descriptions[i - 1])
+        for i, module in enumerate(modules, 1)
     ))

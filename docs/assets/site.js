@@ -38,11 +38,12 @@ if (recherche) {
 
 const cleProgression = (numero) => `academy-chapitre-${numero}`;
 const progression = document.querySelector("#progression");
+const numeros = Array.from({length: Number(progression?.dataset.total ?? 0)}, (_, index) => String(index + 1));
 const chapitre = document.querySelector("[data-chapitre]");
 const actualiser = () => {
   if (progression) {
-    const finis = ["1", "2", "3"].filter((numero) => lire(cleProgression(numero)) === "oui").length;
-    progression.textContent = `${finis} / 3 chapitres terminés`;
+    const finis = numeros.filter((numero) => lire(cleProgression(numero)) === "oui").length;
+    progression.textContent = `${finis} / ${numeros.length} chapitres terminés`;
   }
 };
 
@@ -62,7 +63,7 @@ if (chapitre) {
   });
 }
 document.querySelector("#reinitialiser")?.addEventListener("click", () => {
-  const resultats = ["1", "2", "3"].map((numero) => ecrire(cleProgression(numero), ""));
+  const resultats = numeros.map((numero) => ecrire(cleProgression(numero), ""));
   if (resultats.every(Boolean)) {
     actualiser();
   } else {

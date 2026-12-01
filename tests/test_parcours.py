@@ -4,7 +4,8 @@ from urllib.parse import unquote, urlsplit
 from playwright.sync_api import expect
 
 RACINE = Path(__file__).resolve().parents[1]
-PAGES = ["index", "chapitre-1", "chapitre-2", "chapitre-3", "lab"]
+CHAPITRES = sorted((RACINE / "docs").glob("chapitre-*.html"))
+PAGES = ["index", *(p.stem for p in CHAPITRES), "lab"]
 
 
 def test_liens_et_ressources(navigateur, site_local):
@@ -20,7 +21,7 @@ def test_liens_et_ressources(navigateur, site_local):
                 "(elements) => elements.map((e) => e.href || e.src)"
             ))
         internes = {url for url in liens if url.startswith(site_local)}
-        assert len(internes) == 17, sorted(internes)
+        assert len(internes) == 8 + 3 * len(CHAPITRES), sorted(internes)
         for url in internes:
             cible, _, fragment = url.partition("#")
             assert Path(RACINE / "docs" / unquote(urlsplit(cible).path.removeprefix("/docs/"))).is_file()
@@ -42,7 +43,7 @@ def test_recherche_progression_quiz(navigateur, site_local):
         recherche.fill("introuvable")
         expect(page.get_by_text("Aucun chapitre.")).to_be_visible()
         recherche.fill("")
-        page.get_by_label("Affichage").select_option("sombre")
+        page.get_by_role("combobox", name="Affichage").select_option("sombre")
         for numero, bonne_reponse in enumerate([1, 2, 0], 1):
             page.get_by_role("link", name=f"Lire le chapitre {numero}").click()
             expect(page.locator("html")).to_have_attribute("data-theme", "sombre")
@@ -60,11 +61,11 @@ def test_recherche_progression_quiz(navigateur, site_local):
             page.get_by_role("button", name="Marquer comme terminé").click()
             expect(page.get_by_text("Chapitre terminé", exact=True)).to_be_visible()
             page.get_by_role("link", name="Chapitres", exact=True).click()
-            expect(page.get_by_text(f"{numero} / 3 chapitres terminés")).to_be_visible()
+            expect(page.get_by_text(f"{numero} / {len(CHAPITRES)} chapitres terminés")).to_be_visible()
         page.get_by_role("button", name="Réinitialiser la progression").click()
-        expect(page.get_by_text("0 / 3 chapitres terminés")).to_be_visible()
+        expect(page.get_by_text(f"0 / {len(CHAPITRES)} chapitres terminés")).to_be_visible()
         page.reload()
-        expect(page.get_by_text("0 / 3 chapitres terminés")).to_be_visible()
+        expect(page.get_by_text(f"0 / {len(CHAPITRES)} chapitres terminés")).to_be_visible()
     finally:
         page.close()
 
@@ -73,7 +74,7 @@ def test_impression(navigateur, site_local):
     page = navigateur.new_page()
     try:
         page.goto(site_local + "chapitre-1.html")
-        page.get_by_label("Affichage").select_option("sombre")
+        page.get_by_role("combobox", name="Affichage").select_option("sombre")
         page.emulate_media(media="print")
         expect(page.locator("header")).to_be_hidden()
         expect(page.get_by_role("heading", name="Le carré d’un nombre")).to_be_visible()
@@ -96,5 +97,27 @@ def test_progression_stockage_indisponible(navigateur, site_local):
         page.get_by_role("link", name="Chapitres", exact=True).click()
         page.get_by_role("button", name="Réinitialiser la progression").click()
         expect(page.get_by_text("La progression n’a pas pu être réinitialisée.")).to_be_visible()
+    finally:
+        page.close()
+
+
+def test_evaluations_suite(navigateur, site_local):
+    page = navigateur.new_page()
+    try:
+        for numero in range(4, len(CHAPITRES) + 1):
+            assert page.goto(f"{site_local}chapitre-{numero}.html").ok
+            quiz = page.locator(".quiz")
+            radios = quiz.get_by_role("radio")
+            expect(radios).to_have_count(3)
+            retours = []
+            for radio in radios.all():
+                radio.check()
+                quiz.get_by_role("button").click()
+                retours.append(quiz.get_by_role("status").inner_text())
+            assert all(retours) and len(set(retours)) == 3
+            assert sum(retour.startswith("Exact.") for retour in retours) == 1
+        page.get_by_role("button", name="Marquer comme terminé").click()
+        page.get_by_role("link", name="Chapitres", exact=True).click()
+        expect(page.get_by_text(f"1 / {len(CHAPITRES)} chapitres terminés")).to_be_visible()
     finally:
         page.close()

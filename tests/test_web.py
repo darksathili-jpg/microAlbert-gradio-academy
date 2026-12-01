@@ -5,13 +5,15 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
+from test_parcours import PAGES
+
 RACINE = Path(__file__).resolve().parents[1]
 AXE = RACINE / "node_modules/axe-core/axe.min.js"
 THEMES = ["clair", "sombre", "projection"]
 TAILLES = [(1440, 900), (1024, 768), (390, 844)]
 
 
-@pytest.mark.parametrize("ecran", ["index", "chapitre-1", "chapitre-2", "chapitre-3", "lab"])
+@pytest.mark.parametrize("ecran", PAGES)
 @pytest.mark.parametrize("theme", THEMES)
 @pytest.mark.parametrize(("largeur", "hauteur"), TAILLES)
 def test_rendu(ecran, theme, largeur, hauteur, navigateur, site_local):
@@ -36,7 +38,7 @@ def test_rendu(ecran, theme, largeur, hauteur, navigateur, site_local):
         expect(page.locator("main")).to_be_focused()
         page.locator("main").evaluate("(element) => element.blur()")
         page.evaluate("scrollTo(0, 0)")
-        page.get_by_label("Affichage").select_option(theme)
+        page.get_by_role("combobox", name="Affichage").select_option(theme)
         expect(page.locator("html")).to_have_attribute("data-theme", theme)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.add_script_tag(path=AXE)

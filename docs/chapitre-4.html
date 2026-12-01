@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composer une application avec Blocks · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 4</p>
+        <h1>Composer une application avec Blocks</h1>
+        <p class="lead">Reliez deux actions indépendantes aux mêmes composants.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir définir une fonction Python et utiliser Number et Textbox.</p><ul><li>Dessiner les deux liaisons entrées → callbacks → sortie.</li><li>Modifier le nombre de sorties et adapter les valeurs retournées.</li></ul>
+        <h2>Cours</h2><p>Interface décrit un chemin principal de traitement. Blocks permet de construire un arbre de composants et plusieurs dépendances d’événement. Les déclarations exécutées dans le contexte with construisent la configuration du serveur. Aucun calcul métier n’a lieu à ce stade.</p><p>Le navigateur reçoit cette configuration et représente chaque composant. Un clic sur Doubler transmet la valeur actuelle de Nombre sur la première dépendance. Un clic sur Mettre au carré emprunte l’autre. Les deux écritures visent le même composant Résultat. Les valeurs sont affectées aux sorties dans l’ordre déclaré.</p><p>Les lambdas spécialisent la même fonction en lui associant une opération fixe. Les tests de la fonction pure peuvent explorer les bornes sans serveur. Le test d’interface vérifie en plus que le bon bouton déclenche la bonne opération.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Nombre = 3</li><li>Doubler → transformer(3, &#x27;double&#x27;) → &#x27;6&#x27;</li><li>Mettre au carré → transformer(3, &#x27;carre&#x27;) → &#x27;9&#x27;</li><li>Les deux événements écrivent dans Résultat</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-4">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Deux actions indépendantes dans un même graphe Blocks.&quot;&quot;&quot;
+import math
+import gradio as gr
+from formation.presentation import lancer
+
+
+def transformer(nombre: float | None, operation: str) -&gt; str:
+    if nombre is None or not math.isfinite(nombre) or abs(nombre) &gt; 10000:
+        return &quot;Saisissez un nombre fini entre −10 000 et 10 000.&quot;
+    if operation == &quot;double&quot;:
+        return f&quot;{2 * nombre:g}&quot;
+    if operation == &quot;carre&quot;:
+        return f&quot;{nombre ** 2:g}&quot;
+    raise ValueError(&quot;Opération inconnue.&quot;)
+
+
+def creer():
+    with gr.Blocks(title=&quot;Deux actions dans Blocks&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Deux actions dans Blocks&quot;)
+        nombre = gr.Number(label=&quot;Nombre&quot;)
+        double = gr.Button(&quot;Doubler&quot;, variant=&quot;primary&quot;)
+        carre = gr.Button(&quot;Mettre au carré&quot;)
+        resultat = gr.Textbox(label=&quot;Résultat&quot;, interactive=False)
+        # Chaque clic référence le même composant de sortie.
+        double.click(lambda x: transformer(x, &quot;double&quot;), nombre, resultat)
+        carre.click(lambda x: transformer(x, &quot;carre&quot;), nombre, resultat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Saisissez 3 et cliquez sur les deux boutons à tour de rôle. Répétez avec −3 et le champ vide. Dessinez les deux dépendances puis entourez les composants partagés.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Pour 3, les deux actions donnent 6 puis 9. Pour −3, le double est −6 et le carré 9. L’entrée vide produit le même message de validation dans les deux cas.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Créez un callback qui affiche le double avec un préfixe et vérifiez le cas d’une saisie vide.</li><li>Ajoutez un second champ de sortie réservé aux résultats du carré. Invoquez ensuite le double puis le carré et vérifiez que le premier résultat demeure.</li></ol>
+        <h2>Débogage</h2><p>Le bouton Carré affiche le double. La fonction transformer(3, &#x27;carre&#x27;) renvoie pourtant bien &#x27;9&#x27;. Où chercher ?</p>
+        <h2>Défi autonome</h2><p>Ajoutez une troisième opération, avec un test pour l’entrée valide et une borne dépassée. Dessinez les trois dépendances avant de modifier le code.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Vérifiez la liaison click du bouton Carré et la valeur de l’argument capturé. Pour séparer les sorties, créez un second Textbox et branchez uniquement le carré dessus. Pour le défi, une opération triple respecte les mêmes bornes, puis calcule 3 × x.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel changement isole le résultat du carré sans changer le résultat du double ?</legend><label><input type="radio" name="reponse" required data-retour="Le libellé ne modifie pas les dépendances."> Changer le label du bouton carré.</label><label><input type="radio" name="reponse" required data-retour="Exact. La cible de la dépendance détermine le composant mis à jour."> Ajouter un Textbox et le déclarer dans la sortie du clic Carré.</label><label><input type="radio" name="reponse" required data-retour="La disposition ne crée pas une nouvelle sortie."> Déplacer le bouton dans un autre Row.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/blocks.py">Blocks et lancement</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Déclaration des événements</a></li></ul>
+
+        <p><button type="button" data-chapitre="4">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html" aria-current="page">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li></ul>
+        <a href="lab.html#lab-4">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

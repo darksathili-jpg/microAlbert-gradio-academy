@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appliquer un thème et un CSS ciblé · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 8</p>
+        <h1>Appliquer un thème et un CSS ciblé</h1>
+        <p class="lead">Stylisez un panneau sans dépendre des classes internes de Gradio.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir construire un Blocks et lire un sélecteur CSS simple.</p><ul><li>Distinguer variables de thème et règles locales.</li><li>Vérifier le focus et le contraste en clair et sombre.</li></ul>
+        <h2>Cours</h2><p>Le thème définit des variables de présentation partagées. Une feuille CSS sert aux exceptions de disposition et aux composants explicitement identifiés. Le thème du laboratoire est transmis lors du lancement, tout comme le CSS personnalisé en Gradio 6.</p><p>elem_id fournit un identifiant que votre code maîtrise. Les classes générées par Gradio peuvent varier selon sa version. Un sélecteur précis limite les effets de bord. Dans cet exemple, var(--body-text-color) adapte le contour à chaque mode.</p><p>Ne dessinez jamais le focus uniquement à partir d’un changement de couleur discret. Contrôlez la navigation clavier, le zoom et les contrastes du texte avant de modifier davantage de règles. Les trois thèmes des pages de cours sont indépendants du thème de l’application Python.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Paramètres du thème → variables CSS</li><li>elem_id → sélecteur local du panneau</li><li>Navigateur → calcul du style et rendu</li><li>Contrôles → clavier, contraste, largeur</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-8">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Variables de thème et CSS localisé par identifiant explicite.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+STYLE = &quot;&quot;&quot;
+#panneau-microalbert {
+  border: 2px solid var(--body-text-color);
+  border-radius: 0.65rem;
+  padding: clamp(0.7rem, 3vw, 1.4rem);
+}
+&quot;&quot;&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Thème et CSS&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Thème et CSS&quot;)
+        with gr.Column(elem_id=&quot;panneau-microalbert&quot;):
+            gr.Markdown(&quot;Le contour suit la couleur du texte du thème.&quot;)
+            bouton = gr.Button(&quot;Vérifier le panneau&quot;, variant=&quot;primary&quot;)
+            etat = gr.Textbox(label=&quot;État du panneau&quot;, interactive=False)
+            bouton.click(lambda: &quot;Panneau accessible au clavier.&quot;, [], etat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer(), css=STYLE)</code></pre></details>
+        <h2>Expérience guidée</h2><p>Repérez le contour du panneau. Accédez au bouton uniquement au clavier. Comparez le rendu en thème sombre et clair selon le réglage de votre navigateur.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Le focus reste visible et Entrée active le bouton. Le contraste du contour suit la variable de texte. Le bouton conserve son texte lisible.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Augmentez le rayon du panneau sans cibler les autres blocs.</li><li>Ajoutez un deuxième panneau avec un autre identifiant et vérifiez que le contour personnalisé reste localisé.</li></ol>
+        <h2>Débogage</h2><p>Le contour disparaît après une mise à jour car la règle cible une classe générée. Comment rendre la règle stable ?</p>
+        <h2>Défi autonome</h2><p>Ajoutez un style destiné à une présentation sur fond clair, puis comparez son contraste avec le mode sombre du navigateur.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Déclarez elem_id sur le panneau puis utilisez #identifiant. Conservez des mesures relatives et vérifiez les deux thèmes. Pour la projection, appliquez les styles à un périmètre explicite et vérifiez les couples de couleurs effectivement rendus.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel sélecteur dépend de l’API utilisée dans le laboratoire ?</legend><label><input type="radio" name="reponse" required data-retour="Son nom peut changer à la compilation."> Une classe hachée copiée depuis les outils de développement.</label><label><input type="radio" name="reponse" required data-retour="C’est stable en HTML mais cible tous les boutons."> button</label><label><input type="radio" name="reponse" required data-retour="Exact. Le code fournit explicitement l’identifiant ciblé."> #panneau-microalbert avec elem_id déclaré.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/themes/base.py">Thèmes et variables</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/blocks.py">Paramètres de lancement</a></li></ul>
+
+        <p><button type="button" data-chapitre="8">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html" aria-current="page">Appliquer un thème et un CSS ciblé</a></li></ul>
+        <a href="lab.html#lab-8">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

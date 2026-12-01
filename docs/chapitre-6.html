@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Construire une disposition responsive · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 6</p>
+        <h1>Construire une disposition responsive</h1>
+        <p class="lead">Organisez un formulaire en onglets et colonnes.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir créer des composants et lier un bouton avec Blocks.</p><ul><li>Prédire la disposition selon la largeur disponible.</li><li>Vérifier la navigation au clavier et la conservation des valeurs entre onglets.</li></ul>
+        <h2>Cours</h2><p>Les contextes Row, Column et Tab construisent l’arbre de présentation. Les composants enfants gardent leur identité lorsque le navigateur change la disposition. Les callbacks continuent de référencer les mêmes objets Python.</p><p>Dans une ligne, scale exprime une proportion relative de l’espace disponible. min_width fixe une largeur minimale avant que des colonnes se replient. Doubler scale n’impose aucune largeur en pixels. Observez le résultat aux deux tailles plutôt que de déduire une largeur exacte du ratio.</p><p>Les onglets organisent des tâches, ici le calcul et son explication. Une lecture au clavier doit garder un ordre logique. Choisissez des libellés de champs qui restent compréhensibles quand les colonnes sont empilées.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Tabs</li><li>Convertir → Row → Column(entrée) + Column(résultat)</li><li>Méthode → explication</li><li>À largeur étroite → colonnes empilées</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-6">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Composition responsive : onglets, lignes et colonnes.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+
+CSS = &quot;&quot;&quot;
+#onglets-conversion button[role=&quot;tab&quot;][aria-selected=&quot;true&quot;] {
+  color: var(--body-text-color);
+  background: var(--body-background-fill);
+}
+&quot;&quot;&quot;
+
+
+def convertir(minutes: float | None) -&gt; str:
+    if minutes is None or not 0 &lt;= minutes &lt;= 1440:
+        return &quot;Saisissez une durée entre 0 et 1440 minutes.&quot;
+    return f&quot;{minutes / 60:g} h&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Mise en page et navigation&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Mise en page et navigation&quot;)
+        with gr.Tabs(elem_id=&quot;onglets-conversion&quot;):
+            with gr.Tab(&quot;Convertir&quot;):
+                # Les colonnes se replient quand l’espace disponible manque.
+                with gr.Row():
+                    with gr.Column(scale=2, min_width=180):
+                        duree = gr.Number(label=&quot;Minutes&quot;)
+                        bouton = gr.Button(&quot;Convertir&quot;, variant=&quot;primary&quot;)
+                    with gr.Column(scale=1, min_width=160):
+                        resultat = gr.Textbox(label=&quot;Durée en heures&quot;, interactive=False)
+                bouton.click(convertir, duree, resultat)
+            with gr.Tab(&quot;Méthode&quot;):
+                gr.Markdown(&quot;Divisez par 60. Par exemple, 90 minutes donnent 1,5 heure.&quot;)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer(), css=CSS)</code></pre></details>
+        <h2>Expérience guidée</h2><p>Convertissez 90 minutes sur une fenêtre large, puis à 390 px. Visitez l’onglet Méthode et revenez au formulaire sans recharger.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Le résultat reste 1.5 h au changement d’onglet. La largeur influence le placement, sans changer l’événement. Testez aussi 1440 et 1441.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Transformez la sortie en minutes et secondes à partir d’un nombre entier de secondes.</li><li>Rendez les deux colonnes de poids égal et comparez la disposition à largeur large et étroite.</li></ol>
+        <h2>Débogage</h2><p>Augmenter scale n’empêche pas l’empilement à 390 px. Quel paramètre vérifier ?</p>
+        <h2>Défi autonome</h2><p>Créez un second onglet de conversion inverse avec ses propres composants et son propre bouton. Vérifiez que les résultats ne se croisent pas.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Réduisez min_width avec prudence et laissez les champs se replier au besoin. Pour le défi, déclarez les deux chemins séparément dans l’arbre et reliez chaque bouton à ses propres sorties.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Que commande scale dans une ligne ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. La largeur minimale et la largeur disponible décident du repli."> Une part relative de l’espace quand les colonnes peuvent tenir.</label><label><input type="radio" name="reponse" required data-retour="La valeur exprime un poids."> Une largeur fixe en pixels.</label><label><input type="radio" name="reponse" required data-retour="L’ordre vient de la liste des entrées du callback."> L’ordre des paramètres Python.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/layouts/row.py">Lignes</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/layouts/column.py">Colonnes</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/layouts/tabs.py">Onglets</a></li></ul>
+
+        <p><button type="button" data-chapitre="6">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html" aria-current="page">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li></ul>
+        <a href="lab.html#lab-6">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 import gradio as gr
 
 
-def lancer(interface: gr.Interface) -> None:
+def lancer(interface: gr.Blocks, **options) -> None:
     theme = gr.themes.Base(font="system-ui", font_mono="monospace").set(
         button_primary_background_fill="#ffd447",
         button_primary_background_fill_dark="#ffd447",
@@ -18,5 +18,5 @@ def lancer(interface: gr.Interface) -> None:
         share=False,
         footer_links=[],
         run_history=False,
-        theme=theme,
+        **({"theme": theme} | options),
     )
