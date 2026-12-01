@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borner une file et contrôler la concurrence · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 18</p>
+        <h1>Borner une file et contrôler la concurrence</h1>
+        <p class="lead">Mesurez le partage de capacité entre deux événements.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Comprendre les sessions, les événements asynchrones et le rôle d’un verrou.</p><ul><li>Distinguer admission en file et nombre de tâches simultanées.</li><li>Vérifier la limite avec deux contextes soumettant des actions différentes.</li></ul>
+        <h2>Cours</h2><p>max_size borne les événements en attente. concurrency_limit borne les exécutions actives d’un groupe. Deux dépendances portant le même concurrency_id se disputent le même budget dans un processus serveur. Une saturation de file refuse une nouvelle attente, alors qu’une limite de concurrence impose surtout un délai avant l’exécution.</p><p>Le compteur d’activité du laboratoire est une mesure partagée, protégée par un verrou. Le verrou protège les mises à jour du compteur et n’englobe pas le calcul. Le compteur est diminué dans finally afin qu’une sortie du calcul n’abandonne pas une tâche comptée dans la mesure.</p><p>Une file par instance ne coordonne pas des réplicas sur plusieurs hôtes. En production, partagez les quotas au niveau d’un service coordonné si les ressources sont réellement communes. Une session, un identifiant de groupe et une identité authentifiée répondent à trois problèmes distincts.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Clients A et B → file bornée</li><li>Double et Carré → même groupe calcul</li><li>Au plus une tâche active → résultat dans la session d’origine</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-18">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;File bornée et limite commune à deux opérations.&quot;&quot;&quot;
+import math
+from threading import Lock
+from time import sleep
+
+import gradio as gr
+from formation.presentation import lancer
+
+
+def creer():
+    actifs = 0
+    verrou = Lock()
+
+    def calculer(valeur, operation):
+        nonlocal actifs
+        if valeur is None or not math.isfinite(valeur) or not abs(valeur) &lt;= 100:
+            return &quot;Nombre hors limites.&quot;
+        with verrou:
+            actifs += 1
+            concurrents = actifs
+        try:
+            sleep(0.35)
+            resultat = valeur * 2 if operation == &quot;double&quot; else valeur ** 2
+            return f&quot;{resultat:g} | tâches actives à l’entrée : {concurrents}&quot;
+        finally:
+            with verrou:
+                actifs -= 1
+
+    with gr.Blocks(title=&quot;File et concurrence&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# File et concurrence\nLes deux actions partagent un travailleur logique.&quot;)
+        nombre = gr.Number(label=&quot;Valeur&quot;)
+        double = gr.Button(&quot;Double&quot;, variant=&quot;primary&quot;)
+        carre = gr.Button(&quot;Carré&quot;)
+        resultat = gr.Textbox(label=&quot;Résultat et concurrence&quot;, interactive=False)
+        # Limite commune aux deux dépendances, dans le processus serveur.
+        double.click(lambda v: calculer(v, &quot;double&quot;), nombre, resultat,
+                     concurrency_limit=1, concurrency_id=&quot;calcul&quot;)
+        carre.click(lambda v: calculer(v, &quot;carre&quot;), nombre, resultat,
+                    concurrency_limit=1, concurrency_id=&quot;calcul&quot;)
+    return app.queue(max_size=3)
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Ouvrez deux contextes, saisissez 3 et 4, puis lancez Double sur le premier et Carré sur le second presque en même temps.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Les deux résultats restent distincts : 6 et 16. Quand une tâche commence, le compteur partagé indique 1. Une saisie hors limite retourne un message de validation.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Modifiez le délai simulé et mesurez la latence des deux requêtes sur le même processus.</li><li>Attribuez deux identifiants de groupe différents et comparez la mesure d’activité, puis rétablissez la configuration.</li></ol>
+        <h2>Débogage</h2><p>Le compteur reste à 1 après une exception. Cherchez une décrémentation exécutée seulement sur les retours normaux.</p>
+        <h2>Défi autonome</h2><p>Concevez un test qui lance deux opérations dans des threads distincts du client et vérifie les sorties. Évitez les assertions fragiles sur la durée exacte.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Utilisez finally pour rendre la décrémentation inconditionnelle. Le test doit attendre les deux retours puis vérifier la valeur du calcul et la mesure d’activité pour chaque session.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel paramètre limite l’exécution conjointe de Double et Carré ?</legend><label><input type="radio" name="reponse" required data-retour="Il concerne les tâches en attente."> max_size seul.</label><label><input type="radio" name="reponse" required data-retour="Exact. Les deux dépendances partagent le même budget."> concurrency_limit=1 associé au même concurrency_id.</label><label><input type="radio" name="reponse" required data-retour="State isole les données et ne fixe pas le débit."> Un State différent dans chaque contexte.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/queueing.py">File</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Dépendances et concurrence</a></li><li><a href="https://docs.python.org/3.12/library/threading.html">Module threading</a></li></ul>
+
+        <p><button type="button" data-chapitre="18">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li><li><a href="chapitre-17.html">Valider des entrées multimodales</a></li><li><a href="chapitre-18.html" aria-current="page">Borner une file et contrôler la concurrence</a></li><li><a href="chapitre-19.html">Valider, protéger les secrets et tester</a></li><li><a href="chapitre-20.html">Assembler et livrer une application</a></li></ul>
+        <a href="lab.html#lab-18">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

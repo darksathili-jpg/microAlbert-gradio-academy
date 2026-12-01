@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valider, protéger les secrets et tester · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 19</p>
+        <h1>Valider, protéger les secrets et tester</h1>
+        <p class="lead">Construisez des garde-fous côté serveur pour une conversion.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir écrire des tests paramétrés et distinguer navigateur et serveur.</p><ul><li>Écrire un test par frontière de validation.</li><li>Repérer les données qui doivent rester hors des sorties, du dépôt et des journaux.</li></ul>
+        <h2>Cours</h2><p>Une interface n’est pas une frontière de confiance. Validez côté serveur le domaine, la taille et la structure. Ce laboratoire associe une unité issue d’un catalogue et une longueur finie bornée. Cela rend la conversion et son coût prévisibles. Les réponses affichées restent du texte.</p><p>Un message public doit aider à corriger la saisie sans exposer une trace, un détail de connexion ou une clé. Les secrets restent dans l’environnement de la partie serveur, et les vérifications CI doivent utiliser des valeurs fictives. Les données d’élèves n’ont pas leur place dans les captures, jeux d’essai ou journaux du cours.</p><p>Écrivez le test de la logique seule pour couvrir les bornes, puis un test navigateur pour vérifier les bons champs et les transitions visibles. Les tests de non-régression défensifs décrivent le contrat attendu. Un audit de dépendances complète ces contrôles et a une portée différente d’un test de validation.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Nombre + unité → serveur</li><li>Validation type/domaine → décision</li><li>Calcul borné ou erreur explicite → Textbox</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-19">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Validation côté serveur avant calcul et sortie textuelle.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+UNITES = {&quot;m&quot;: 1.0, &quot;cm&quot;: 0.01, &quot;mm&quot;: 0.001}
+
+
+def convertir(longueur: float | None, unite: str) -&gt; str:
+    facteur = UNITES.get(unite) if isinstance(unite, str) else None
+    if facteur is None:
+        return &quot;Unité hors catalogue.&quot;
+    if type(longueur) not in (int, float) or not 0 &lt;= longueur &lt;= 100_000:
+        return &quot;Longueur hors limites.&quot;
+    return f&quot;{longueur * facteur:g} m&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Validation côté serveur&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Validation côté serveur\nLe formulaire et le calcul vérifient le même contrat.&quot;)
+        longueur = gr.Number(label=&quot;Longueur&quot;)
+        unite = gr.Dropdown(list(UNITES), value=&quot;cm&quot;, label=&quot;Unité&quot;)
+        bouton = gr.Button(&quot;Convertir&quot;, variant=&quot;primary&quot;)
+        resultat = gr.Textbox(label=&quot;Longueur en mètres&quot;, interactive=False)
+        bouton.click(convertir, [longueur, unite], resultat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Convertissez 250 cm, puis soumettez une case vide et une valeur négative. Vérifiez aussi 0, la borne 100 000 et une valeur juste au-dessus.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>250 cm donnent 2.5 m. Le vide et les nombres hors intervalle sont refusés. Zéro et la borne inclusive sont acceptés.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez le kilomètre au catalogue et adaptez le test de 1 km.</li><li>Distinguez le message du vide et celui de la valeur hors domaine, avec un test pour chaque cas.</li></ol>
+        <h2>Débogage</h2><p>Les tests ne passent que dans le navigateur, où le menu filtre l’unité. Écrivez un test direct de la fonction avec une valeur hors catalogue.</p>
+        <h2>Défi autonome</h2><p>Rédigez une grille de revue défensive avec contrôle d’entrées, limite de taille, absence de secret exposé et journalisation sobre.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Appelez convertir(2, &#x27;inconnue&#x27;) depuis le test Python et attendez un refus. Ajoutez un cas par frontière et un test pour NaN. En revue, vérifiez l’exclusion des fichiers d’environnement et l’absence de données réelles.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Pourquoi tester la fonction avec une unité que le menu ne propose pas ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. Le contrat du serveur doit tenir pour les entrées qu’il reçoit."> Pour vérifier la validation côté serveur indépendamment du contrôle visuel.</label><label><input type="radio" name="reponse" required data-retour="Le contraste se vérifie dans le navigateur."> Pour mesurer le contraste du menu.</label><label><input type="radio" name="reponse" required data-retour="Ce test concerne la validation fonctionnelle seulement."> Pour prouver que l’hébergement est conforme.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/dropdown.py">Menu de choix et traitement</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/blocks.py">Configuration de lancement</a></li><li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">Guide pytest</a></li></ul>
+
+        <p><button type="button" data-chapitre="19">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li><li><a href="chapitre-17.html">Valider des entrées multimodales</a></li><li><a href="chapitre-18.html">Borner une file et contrôler la concurrence</a></li><li><a href="chapitre-19.html" aria-current="page">Valider, protéger les secrets et tester</a></li><li><a href="chapitre-20.html">Assembler et livrer une application</a></li></ul>
+        <a href="lab.html#lab-19">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

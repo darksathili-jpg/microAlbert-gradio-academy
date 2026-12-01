@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assembler et livrer une application · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 20</p>
+        <h1>Assembler et livrer une application</h1>
+        <p class="lead">Séparez calcul, interface, exécution locale et recette.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir construire un Blocks et une suite de tests pour une fonction pure.</p><ul><li>Expliquer la dépendance orientée du formulaire vers le domaine Python.</li><li>Reproduire l’installation et la recette et identifier la limite d’un hébergement statique.</li></ul>
+        <h2>Cours</h2><p>Le mini-projet regroupe une fonction métier dans bilan.py, un adaptateur qui associe les composants à cette fonction dans c20.py, et un lanceur local commun. La fonction pure ne dépend pas de Gradio. Le sens de cette dépendance permet de tester les calculs sans port, navigateur ni état global.</p><p>Les limites portent sur texte, valeurs, mesure et file. Le formulaire reçoit deux sorties, une valeur numérique ou None et un état explicite. L’installation s’appuie sur les versions verrouillées. Le serveur écoute en boucle locale et share=False. Arrêtez-le avant de remplacer ou décompresser l’archive.</p><p>Le site GitHub Pages sert HTML, CSS et les quiz client. Pour l’exécution Python, utilisez la machine locale. Déployer l’application Python à distance serait un projet distinct : serveur Python configuré, gestion des identités et secrets, ressources bornées et journalisation adaptée.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>GitHub Pages → explications et quiz JS</li><li>Archive du commit → environnement Python local</li><li>Gradio Blocks → bilan.resumer → sortie numérique + état</li><li>Recette → fonction pure, navigateur, fermeture du serveur</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-20">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Assemblage : domaine testable, adaptateur Gradio et lanceur local.&quot;&quot;&quot;
+import gradio as gr
+from formation.p3.bilan import resumer
+from formation.presentation import lancer
+
+
+def creer():
+    with gr.Blocks(title=&quot;Mini-projet : tableau de mesures&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Mini-projet : tableau de mesures\nRéalisez un bilan sur des données fictives.&quot;)
+        donnees = gr.Textbox(label=&quot;Valeurs séparées par des espaces&quot;)
+        mesure = gr.Radio([&quot;Médiane&quot;, &quot;Étendue&quot;], value=&quot;Médiane&quot;, label=&quot;Mesure&quot;)
+        bouton = gr.Button(&quot;Analyser&quot;, variant=&quot;primary&quot;)
+        valeur = gr.Number(label=&quot;Mesure calculée&quot;, interactive=False)
+        message = gr.Textbox(label=&quot;Bilan&quot;, interactive=False)
+        bouton.click(resumer, [donnees, mesure], [valeur, message], concurrency_limit=1)
+    return app.queue(max_size=4)
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Reproduisez la recette depuis une extraction propre. Calculez la médiane de « 2 4 9 », puis l’étendue. Soumettez une valeur erronée.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Les résultats sont 4 et 7. La saisie erronée efface la mesure. L’arrêt du serveur ne met pas fin à la lecture des pages statiques.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez la moyenne dans la couche métier, puis dans le formulaire et les tests.</li><li>Mettez en forme le bilan en conservant la sortie numérique, et expliquez pourquoi la fonction métier reste testable.</li></ol>
+        <h2>Débogage</h2><p>Le bouton ne répond plus à partir d’une page GitHub Pages. Vérifiez que vous êtes sur l’adresse locale imprimée par Python pour utiliser le laboratoire.</p>
+        <h2>Défi autonome</h2><p>Préparez une recette de livraison avec numéro de commit, archive et empreinte, puis simulez la reprise sur un autre système.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Ajoutez la branche Moyenne dans resumer, puis le choix Radio. Conservez un retour (nombre, texte) pour les succès et (None, message) pour les refus. Vérifiez avec [2, 4, 9] que moyenne, médiane et étendue sont distinctes.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Qu’est-ce qui peut continuer à fonctionner après l’arrêt du serveur Python ?</legend><label><input type="radio" name="reponse" required data-retour="Il s’exécute dans le processus qui vient d’être arrêté."> Le callback du bouton Analyser.</label><label><input type="radio" name="reponse" required data-retour="Elle dépend du serveur Python."> La file d’événements Gradio.</label><label><input type="radio" name="reponse" required data-retour="Exact. Ce code s’exécute localement dans le navigateur."> La consultation des pages statiques et leurs quiz JavaScript.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/blocks.py">Blocks et lancement</a></li><li><a href="https://docs.github.com/en/pages">GitHub Pages</a></li><li><a href="https://docs.python.org/3.12/library/statistics.html">Module statistics</a></li></ul>
+
+        <p><button type="button" data-chapitre="20">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li><li><a href="chapitre-17.html">Valider des entrées multimodales</a></li><li><a href="chapitre-18.html">Borner une file et contrôler la concurrence</a></li><li><a href="chapitre-19.html">Valider, protéger les secrets et tester</a></li><li><a href="chapitre-20.html" aria-current="page">Assembler et livrer une application</a></li></ul>
+        <a href="lab.html#lab-20">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

@@ -30,8 +30,8 @@ def modele_disponible(client: httpx.Client, modele: str) -> str:
     return modele
 
 
-def envoyer(client: httpx.Client, modele: str, question: str) -> tuple[str, str]:
-    texte = question.strip()
+def envoyer(client: httpx.Client, modele: str, question: str | None) -> tuple[str, str]:
+    texte = (question or "").strip()
     if not 1 <= len(texte) <= 500:
         return "Saisissez entre 1 et 500 caractères.", "Aucun appel"
     try:

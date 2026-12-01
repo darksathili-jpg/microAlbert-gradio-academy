@@ -3,8 +3,10 @@ import gradio as gr
 from formation.presentation import lancer
 
 
-def repondre(texte: str, historique: list[dict]) -> tuple[list[dict], str]:
-    texte = texte.strip()
+def repondre(texte: str | None, historique: list[dict] | None) -> tuple[list[dict], str]:
+    texte = (texte or "").strip()
+    if historique is None:
+        historique = []
     if not 1 <= len(texte) <= 240:
         return historique, "Saisissez entre 1 et 240 caractères."
     tour = [

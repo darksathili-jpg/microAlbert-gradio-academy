@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valider des entrées multimodales · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 17</p>
+        <h1>Valider des entrées multimodales</h1>
+        <p class="lead">Lisez le contenu de fichiers texte, image et audio fictifs.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Maîtriser les octets, les exceptions et le principe d’un format d’image.</p><ul><li>Vérifier format, taille et métadonnées indépendamment de l’extension.</li><li>Calculer une durée audio à partir des frames et de la fréquence.</li></ul>
+        <h2>Cours</h2><p>File en mode binary fournit des octets au callback. Votre programme doit vérifier le format réel. L’extension de fichier est utile au sélecteur mais ne constitue pas une garantie. Les limites du serveur et les contrôles métier se complètent : les premiers ralentissent les transferts excessifs, les seconds contrôlent la donnée effectivement reçue.</p><p>Un PNG porte hauteur et largeur avant la lecture des pixels. Ouvrez uniquement le format prévu, bornez les dimensions, puis vérifiez l’intégrité PNG. Un WAV PCM contient des frames. En mono 16 bits, une frame représente deux octets. Sa durée vaut nombre de frames divisé par fréquence d’échantillonnage.</p><p>Le laboratoire propose un texte fictif, un PNG unicolore et du silence synthétique. Le même analyseur traite les exemples et les fichiers fournis. Le code ne conserve aucun chemin fourni par l’utilisateur, ne publie aucune entrée et ne déduit aucune information personnelle.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Fichiers → limite Gradio → octets</li><li>UTF-8 | PNG | WAV PCM → vérifications indépendantes</li><li>Caractères, dimensions et durée → bilan commun</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-17">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Entrées binaires locales : texte UTF-8, PNG et WAV PCM bornés.&quot;&quot;&quot;
+from io import BytesIO
+import wave
+
+import gradio as gr
+from PIL import Image, UnidentifiedImageError
+from formation.presentation import lancer
+
+LIMITE = 100_000
+
+
+def examiner(texte: bytes | None, image: bytes | None, audio: bytes | None) -&gt; str:
+    if any(donnee is None or not 1 &lt;= len(donnee) &lt;= LIMITE for donnee in (texte, image, audio)):
+        return &quot;Fournissez trois fichiers entre 1 et 100 000 octets.&quot;
+    try:
+        phrase = texte.decode(&quot;utf-8&quot;)
+        with Image.open(BytesIO(image), formats=[&quot;PNG&quot;]) as png:
+            largeur, hauteur = png.size
+            if not (1 &lt;= largeur &lt;= 512 and 1 &lt;= hauteur &lt;= 512):
+                return &quot;Dimensions PNG hors limites.&quot;
+            png.verify()
+        with wave.open(BytesIO(audio)) as wav:
+            nb = wav.getnframes()
+            frequence = wav.getframerate()
+            if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or not 8000 &lt;= frequence &lt;= 48000:
+                return &quot;Format requis : WAV PCM mono 16 bits, 8 à 48 kHz.&quot;
+            if not 0 &lt; nb &lt;= 2 * frequence or len(wav.readframes(nb)) != 2 * nb:
+                return &quot;Durée WAV hors limites ou données tronquées.&quot;
+    except (UnicodeError, UnidentifiedImageError, OSError, EOFError, SyntaxError,
+            ValueError, wave.Error, Image.DecompressionBombError):
+        return &quot;Contenu invalide. Formats attendus : UTF-8, PNG et WAV PCM.&quot;
+    return f&quot;{len(phrase)} caractères | {largeur} × {hauteur} px | {nb / frequence:.3f} s&quot;
+
+
+def exemple() -&gt; tuple[bytes, bytes, bytes]:
+    png, wav = BytesIO(), BytesIO()
+    Image.new(&quot;RGB&quot;, (16, 8), &quot;gold&quot;).save(png, format=&quot;PNG&quot;)
+    with wave.open(wav, &quot;wb&quot;) as sortie:
+        sortie.setparams((1, 2, 8000, 0, &quot;NONE&quot;, &quot;sans compression&quot;))
+        sortie.writeframes(b&quot;\x00\x00&quot; * 800)
+    return b&quot;Bonjour&quot;, png.getvalue(), wav.getvalue()
+
+
+def creer():
+    with gr.Blocks(title=&quot;Fichiers texte, image et audio&quot;, analytics_enabled=False, delete_cache=(60, 300)) as app:
+        gr.Markdown(&quot;# Fichiers texte, image et audio\nUtilisez uniquement des données fictives.&quot;)
+        texte = gr.File(label=&quot;Texte UTF-8 fictif&quot;, file_types=[&quot;.txt&quot;], type=&quot;binary&quot;, elem_id=&quot;fichier-texte&quot;)
+        image = gr.File(label=&quot;Image PNG fictive&quot;, file_types=[&quot;.png&quot;], type=&quot;binary&quot;, elem_id=&quot;fichier-image&quot;)
+        audio = gr.File(label=&quot;Audio WAV fictif&quot;, file_types=[&quot;.wav&quot;], type=&quot;binary&quot;, elem_id=&quot;fichier-audio&quot;)
+        fournir = gr.Button(&quot;Analyser les fichiers&quot;)
+        synthetique = gr.Button(&quot;Analyser les exemples synthétiques&quot;, variant=&quot;primary&quot;)
+        resultat = gr.Textbox(label=&quot;Bilan&quot;, interactive=False)
+        fournir.click(examiner, [texte, image, audio], resultat)
+        synthetique.click(lambda: examiner(*exemple()), [], resultat)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer(), max_file_size=&quot;100kb&quot;)</code></pre></details>
+        <h2>Expérience guidée</h2><p>Exécutez l’exemple synthétique, puis lancez l’analyse des fichiers avec les champs vides. Prédisez le bilan pour 800 frames à 8 kHz.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Le cas synthétique donne 7 caractères, 16 × 8 pixels et 0.100 s. Les champs vides déclenchent un échec explicite avant tout décodage.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Créez un PNG de 8 × 8 pixels avec Pillow et vérifiez le bilan obtenu.</li><li>Fabriquez deux secondes de silence à 8 kHz. Calculez la taille brute et vérifiez qu’elle est sous la limite.</li></ol>
+        <h2>Débogage</h2><p>Le bilan audio est deux fois trop long : le développeur a divisé le nombre d’octets PCM par la fréquence. Montrez l’erreur d’unité.</p>
+        <h2>Défi autonome</h2><p>Écrivez un test qui fournit des octets arbitraires avec un nom terminé par .png et vérifie le rejet. Utilisez des fichiers fictifs.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Les octets ne suffisent pas à compter des frames. En mono 16 bits, divisez les octets par deux, puis par la fréquence. Pour le PNG, utilisez Image.open avec formats=[&#x27;PNG&#x27;] et contrôlez les dimensions avant de décoder.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel contrôle tranche entre un PNG et un texte portant l’extension .png ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. L’analyseuse vérifie le contenu et rejette le mauvais format."> Décoder en n’autorisant que le format PNG et traiter l’erreur.</label><label><input type="radio" name="reponse" required data-retour="Cela filtre le choix par type annoncé, sans valider le contenu."> Utiliser file_types=[&#x27;.png&#x27;] uniquement.</label><label><input type="radio" name="reponse" required data-retour="La taille seule ne renseigne pas sur son format."> Vérifier que le fichier est assez court.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/file.py">File en mode binary</a></li><li><a href="https://docs.python.org/3.12/library/wave.html">Librairie wave</a></li><li><a href="https://pillow.readthedocs.io/en/stable/reference/Image.html">Pillow Image</a></li></ul>
+
+        <p><button type="button" data-chapitre="17">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li><li><a href="chapitre-17.html" aria-current="page">Valider des entrées multimodales</a></li><li><a href="chapitre-18.html">Borner une file et contrôler la concurrence</a></li><li><a href="chapitre-19.html">Valider, protéger les secrets et tester</a></li><li><a href="chapitre-20.html">Assembler et livrer une application</a></li></ul>
+        <a href="lab.html#lab-17">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

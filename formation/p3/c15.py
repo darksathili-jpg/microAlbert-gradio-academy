@@ -35,8 +35,8 @@ def appeler_ollama(client: httpx.Client, modele: str, texte: str) -> str:
         return "Ollama indisponible ou modèle local absent."
 
 
-def produire(adaptateur: Callable[[str], str], texte: str) -> str:
-    texte = texte.strip()
+def produire(adaptateur: Callable[[str], str], texte: str | None) -> str:
+    texte = (texte or "").strip()
     if not 1 <= len(texte) <= 500:
         return "Saisissez entre 1 et 500 caractères."
     return adaptateur(texte)

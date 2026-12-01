@@ -9,10 +9,10 @@ INDICES = (
 )
 
 
-def etape(reponse: str, niveau: int, fini: bool) -> tuple[int, bool, str]:
+def etape(reponse: str | None, niveau: int, fini: bool) -> tuple[int, bool, str]:
     if fini:
         return niveau, fini, "Activité terminée. Recommencez pour un nouvel essai."
-    texte = reponse.strip()
+    texte = (reponse or "").strip()
     if texte in {"2", "2.0", "2,0"}:
         return niveau, True, "Exact. Il y a quatre intervalles et chacun mesure 2."
     if not texte or len(texte) > 100:

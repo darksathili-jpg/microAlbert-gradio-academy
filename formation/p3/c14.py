@@ -6,7 +6,8 @@ import gradio as gr
 from formation.presentation import lancer
 
 
-def produire(texte: str, delai: float = 0.18) -> Iterator[str]:
+def produire(texte: str | None, delai: float = 0.18) -> Iterator[str]:
+    texte = texte or ""
     morceaux = texte.split()
     if not 1 <= len(morceaux) <= 20 or len(texte) > 400:
         yield "Saisissez entre 1 et 20 mots, sur 400 caractères au plus."

@@ -5,8 +5,9 @@ from chapitres import CHAPITRES
 from p3_a import CHAPITRES_A
 from p3_b import CHAPITRES_B
 from p3_c import CHAPITRES_C
+from p3_d import CHAPITRES_D
 
-SUITE = CHAPITRES_A + CHAPITRES_B + CHAPITRES_C
+SUITE = CHAPITRES_A + CHAPITRES_B + CHAPITRES_C + CHAPITRES_D
 
 docs = Path("docs")
 
@@ -38,7 +39,7 @@ def page(fichier, titre, contenu):
 </html>
 """
     lignes = (ligne.rstrip() for ligne in texte.splitlines())
-    (docs / fichier).write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    (docs / fichier).write_text("\n".join(lignes) + "\n", encoding="utf-8", newline="\n")
 
 def code(texte):
     return '<pre tabindex="0" aria-label="Extrait de code"><code>' + escape(texte.strip()) + '</code></pre>'
@@ -114,7 +115,7 @@ def page_lab(labs):
     <h1>Laboratoires</h1>
     <p class="lead">Depuis la racine du dossier extrait, lancez le module Python et ouvrez l’adresse de boucle locale affichée dans le terminal. Arrêtez chaque serveur avec <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
     <h2>Récupérer les fichiers Python</h2>
-    <p>Depuis le site en ligne, <a href="https://github.com/darksathili-jpg/microAlbert-gradio-academy/archive/refs/heads/codex/pilote-p0-p2.zip">téléchargez les sources du pilote</a>, décompressez l’archive et ouvrez un terminal dans le dossier qui contient <code>requirements.txt</code> et <code>formation/</code>.</p>
+    <p>Depuis le site en ligne, <a href="https://github.com/darksathili-jpg/microAlbert-gradio-academy/archive/refs/heads/codex/pilote-p0-p2.zip">téléchargez les sources de la formation</a>, décompressez l’archive et ouvrez un terminal dans le dossier qui contient <code>requirements.txt</code> et <code>formation/</code>.</p>
     <details id="installation"><summary>Installer Python et les dépendances</summary>
       <p>Installez Python 3.12. Exécutez les commandes de votre système dans le terminal, avec une connexion à PyPI pour cette première installation.</p>
       {code("python3.12 -m venv .venv\n.venv/bin/python -m pip install -r requirements.txt")}

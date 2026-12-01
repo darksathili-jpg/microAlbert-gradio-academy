@@ -34,6 +34,7 @@ def test_albert_modele_et_delai():
             c12.modele_disponible(client, "inconnu")
         assert c12.envoyer(client, c12.MODELE_FICTIF, "question fictive")[0] == "Délai dépassé."
         assert c12.envoyer(client, c12.MODELE_FICTIF, "x" * 501)[1] == "Aucun appel"
+        assert c12.envoyer(client, c12.MODELE_FICTIF, None)[1] == "Aucun appel"
 
 
 def test_conversation_bornee():
@@ -46,12 +47,13 @@ def test_conversation_bornee():
     assert [m["role"] for m in historique] == ["user", "assistant"] * 6
     assert historique[-1]["content"].endswith("4")
     assert c13.repondre("", historique)[0] is historique
+    assert c13.repondre(None, None)[0] == []
 
 
 def test_flux_et_adaptateur():
     assert list(c14.produire("a b c", 0)) == ["a", "a b", "a b c"]
-    assert list(c14.produire("", 0))[0].startswith("Saisissez")
-    assert c15.produire(lambda s: pytest.fail(s), " ").startswith("Saisissez")
+    assert list(c14.produire(None, 0))[0].startswith("Saisissez")
+    assert c15.produire(lambda s: pytest.fail(s), None).startswith("Saisissez")
     def ollama(requete):
         charge = json.loads(requete.content)
         assert charge["options"] == {"num_ctx": 1024, "num_predict": 128}
@@ -62,7 +64,7 @@ def test_flux_et_adaptateur():
 
 
 def test_tuteur_regles():
-    assert c16.etape("", 0, False)[:2] == (0, False)
+    assert c16.etape(None, 0, False)[:2] == (0, False)
     assert c16.etape("2", 0, False)[:2] == (0, True)
     assert c16.etape("3", 2, False)[:2] == (3, True)
     assert c16.etape("3", 3, True)[2].startswith("Activité terminée")

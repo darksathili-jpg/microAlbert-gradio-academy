@@ -1,0 +1,31 @@
+Statut	Référence	URL
+200	Contrat OpenAPI Albert	https://albert.api.etalab.gouv.fr/openapi.json
+200	Albert API, référence officielle DINUM	https://albert.api.etalab.gouv.fr/reference
+200	GitHub Pages	https://docs.github.com/en/pages
+200	Ollama, API Chat	https://docs.ollama.com/api/chat
+200	Guide pytest	https://docs.pytest.org/en/stable/how-to/parametrize.html
+200	http.server Python 3.12	https://docs.python.org/3.12/library/http.server.html
+200	Module statistics	https://docs.python.org/3.12/library/statistics.html
+200	Module threading	https://docs.python.org/3.12/library/threading.html
+200	Librairie wave	https://docs.python.org/3.12/library/wave.html
+200	Albert API sur numerique.gouv.fr	https://ia.numerique.gouv.fr/outils-ia/albert-api/
+200	NumPy : opérations logiques	https://numpy.org/doc/stable/reference/routines.logic.html
+200	Fiche Qwen 2.5 0.5B	https://ollama.com/library/qwen2.5:0.5b
+200	DataFrame	https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html
+200	Pillow Image	https://pillow.readthedocs.io/en/stable/reference/Image.html
+200	Blocks et lancement	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/blocks.py
+200	Chatbot 6.32.0	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/chatbot.py
+200	Menu de choix et traitement	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/dropdown.py
+200	File en mode binary	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/file.py
+200	Image	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/image.py
+200	LinePlot	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/native_plot.py
+200	Number	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/number.py
+200	État Gradio	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/state.py
+200	Textbox	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/components/textbox.py
+200	Dépendances et concurrence	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/events.py
+200	Colonnes	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/layouts/column.py
+200	Lignes	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/layouts/row.py
+200	Onglets	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/layouts/tabs.py
+200	File	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/queueing.py
+200	Thèmes et variables	https://raw.githubusercontent.com/gradio-app/gradio/gradio%406.32.0/gradio/themes/base.py
+200	HTTPX	https://www.python-httpx.org/quickstart/

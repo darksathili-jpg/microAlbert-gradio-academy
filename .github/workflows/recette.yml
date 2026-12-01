@@ -25,6 +25,10 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - if: runner.os == 'Windows'
         run: python -m playwright install chromium
+      - name: Vérifier la génération des pages
+        run: |
+          python scripts/render.py
+          git diff --exit-code -- docs
       - run: python -m pytest -v
 
   pages:
@@ -55,9 +59,17 @@ jobs:
             -o site/telechargements/MicroAlbert-Gradio-Academy-P3.zip HEAD
           git archive --format=zip --prefix=MicroAlbert-Gradio-Academy-P2-FINAL/ \
             -o site/telechargements/MicroAlbert-Gradio-Academy-P2-FINAL.zip 837601bade11efc176ac83264e882839debce030
+          archiver_lot() {
+            git archive --format=zip --prefix=MicroAlbert-Gradio-Academy-P3/ \
+              -o "site/telechargements/MicroAlbert-Gradio-Academy-P3-$1.zip" "$2"
+          }
+          archiver_lot A c81d9ee6ee03d9b6d59fb5b52ec3b68e7cc5c333
+          archiver_lot B 6647906208b3d9ecd52cfac85dafb90200a74e8a
+          archiver_lot C f9b24c29a323e3a8916d20a51ffff6eff19d8451
           cd site/telechargements
-          sha256sum MicroAlbert-Gradio-Academy-P3.zip > MicroAlbert-Gradio-Academy-P3.zip.sha256
-          sha256sum MicroAlbert-Gradio-Academy-P2-FINAL.zip > MicroAlbert-Gradio-Academy-P2-FINAL.zip.sha256
+          for archive in *.zip; do
+            sha256sum "$archive" > "$archive.sha256"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
