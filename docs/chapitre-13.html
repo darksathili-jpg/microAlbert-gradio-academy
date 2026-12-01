@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maintenir un historique de conversation · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 13</p>
+        <h1>Maintenir un historique de conversation</h1>
+        <p class="lead">Structurez les tours de parole et gérez la remise à zéro.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir manipuler une liste de dictionnaires et un état de session.</p><ul><li>Construire une paire user/assistant de messages.</li><li>Borner l’historique et vérifier que chaque utilisateur conserve sa conversation.</li></ul>
+        <h2>Cours</h2><p>Chatbot représente une liste de messages ordonnés. Chaque message porte un rôle et un contenu. L’interface de ce laboratoire appelle une fonction déterministe qui compte les caractères. Elle permet de tester l’interface et le contrat du callback indépendamment d’un LLM.</p><p>L’ajout crée une nouvelle liste pour éviter la mutation de l’entrée. La taille conserve six tours complets. Le comptage Python est fait en points de code Unicode après suppression des espaces aux extrémités, ce qui diffère d’un comptage de graphèmes dans certains alphabets.</p><p>L’effacement remplace l’historique de la session par une liste vide. Les actions d’envoi et d’effacement partagent un groupe de concurrence pour éviter deux écritures simultanées dans un seul processus. Cette règle n’est pas une garantie de stockage durable ou d’authentification.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Texte + historique de session</li><li>Créer user et assistant</li><li>Conserver les 12 derniers messages</li><li>Chatbot et état visible</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-13">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Historique par session, avec réponse déterministe.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+
+def repondre(texte: str, historique: list[dict]) -&gt; tuple[list[dict], str]:
+    texte = texte.strip()
+    if not 1 &lt;= len(texte) &lt;= 240:
+        return historique, &quot;Saisissez entre 1 et 240 caractères.&quot;
+    tour = [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texte},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Simulateur : compte les caractères. Total = &quot; + str(len(texte))},
+    ]
+    return (historique + tour)[-12:], &quot;Échange ajouté.&quot;
+
+
+def creer():
+    with gr.Blocks(title=&quot;Historique de conversation&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Historique de conversation\nSimulation Python, sans LLM.&quot;)
+        historique = gr.Chatbot(label=&quot;Conversation&quot;, render_markdown=False, buttons=[])
+        texte = gr.Textbox(label=&quot;Message&quot;)
+        envoyer = gr.Button(&quot;Ajouter le message&quot;, variant=&quot;primary&quot;)
+        reset = gr.Button(&quot;Effacer la conversation&quot;)
+        etat = gr.Textbox(label=&quot;État&quot;, interactive=False)
+        envoyer.click(repondre, [texte, historique], [historique, etat], concurrency_id=&quot;conversation&quot;)
+        reset.click(lambda: ([], &quot;Historique effacé.&quot;), [], [historique, etat], concurrency_id=&quot;conversation&quot;)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Envoyez trois messages courts. Ouvrez un autre contexte puis effacez l’historique dans le premier. Envoyez ensuite un message vide.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Les échanges restent séparés. Une saisie vide ne crée aucun tour. L’effacement ne touche que la page concernée.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Réduisez la limite à quatre tours en conservant des paires complètes.</li><li>Ajoutez un message indiquant le nombre de tours présents après chaque envoi.</li></ol>
+        <h2>Débogage</h2><p>L’historique débute par une réponse assistant après la troncature. Vérifiez ce que compte la borne.</p>
+        <h2>Défi autonome</h2><p>Remplacez le compteur par une fonction à règles. Conservez des réponses textuelles déterministes et testez l’essai sur deux contextes.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Un tour compte deux messages. Utilisez une limite paire et tronquez après avoir ajouté la paire de messages. Pour le nombre de tours, divisez la longueur par deux avec //.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Pourquoi borner à 12 messages si l’on veut six tours ?</legend><label><input type="radio" name="reponse" required data-retour="La limite est ici maîtrisée par le callback."> Chatbot supprime automatiquement les tours supplémentaires.</label><label><input type="radio" name="reponse" required data-retour="Les sessions et les messages sont des niveaux différents."> Chaque utilisateur possède 12 sessions.</label><label><input type="radio" name="reponse" required data-retour="Exact. Une borne paire garde les paires user/assistant."> Un tour ajoute deux rôles et deux messages.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/chatbot.py">Chatbot 6.32.0</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Concurrence des événements</a></li></ul>
+
+        <p><button type="button" data-chapitre="13">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html" aria-current="page">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li></ul>
+        <a href="lab.html#lab-13">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

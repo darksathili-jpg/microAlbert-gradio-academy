@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Construire un tuteur à indices gradués · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 16</p>
+        <h1>Construire un tuteur à indices gradués</h1>
+        <p class="lead">Encodez des règles d’accompagnement explicables et un état de fin.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Savoir manipuler un état en session et des branches conditionnelles.</p><ul><li>Prédire les transitions de l’état du tuteur.</li><li>Vérifier que la solution complète est différée et qu’une réussite arrête le parcours.</li></ul>
+        <h2>Cours</h2><p>Le tuteur est une machine à états déterministe. Chaque réponse mène à une transition définie par le couple niveau/fini. Une erreur correctement formée fait progresser d’un niveau. Une saisie manquante ne consomme aucun indice.</p><p>Un bon indice prend appui sur le raisonnement qui manque. Le premier invite à compter les intervalles. Le second fournit ce nombre mais garde le calcul. Le dernier explique le résultat puis termine l’activité. Les règles exposées ici sont vérifiables sans LLM.</p><p>Le texte de validation porte sur cette notion précise, et pas sur un jugement global de compétence. Dans une extension générative, conservez la politique pédagogique côté serveur et faites vérifier les réponses. Une génération plausible ne remplace pas un critère d’évaluation.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Proposition → vérifier saisie et garde fini</li><li>Correcte → justification + fin</li><li>Incorrecte → indice(niveau) + niveau suivant</li><li>Recommencer → niveau 0, non terminé</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-16">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Machine à états pédagogique avec indices gradués.&quot;&quot;&quot;
+import gradio as gr
+from formation.presentation import lancer
+
+INDICES = (
+    &quot;Cherchez d’abord le nombre d’intervalles entre cinq points.&quot;,
+    &quot;Il y a quatre intervalles. Divisez la longueur 8 par ce nombre.&quot;,
+    &quot;Le pas est 2, car 8 / 4 = 2.&quot;,
+)
+
+
+def etape(reponse: str, niveau: int, fini: bool) -&gt; tuple[int, bool, str]:
+    if fini:
+        return niveau, fini, &quot;Activité terminée. Recommencez pour un nouvel essai.&quot;
+    texte = reponse.strip()
+    if texte in {&quot;2&quot;, &quot;2.0&quot;, &quot;2,0&quot;}:
+        return niveau, True, &quot;Exact. Il y a quatre intervalles et chacun mesure 2.&quot;
+    if not texte or len(texte) &gt; 100:
+        return niveau, fini, &quot;Saisissez une réponse courte avant de demander un indice.&quot;
+    nouvel_etat = niveau + 1
+    return nouvel_etat, nouvel_etat == len(INDICES), INDICES[niveau]
+
+
+def creer():
+    with gr.Blocks(title=&quot;Tuteur à indices gradués&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Tuteur à indices gradués\nCinq points également espacés couvrent un segment de longueur 8. Quel est le pas ?\n\nRègles pédagogiques déterministes, sans LLM.&quot;)
+        niveau = gr.State(0)
+        fini = gr.State(False)
+        saisie = gr.Textbox(label=&quot;Votre réponse&quot;)
+        bouton = gr.Button(&quot;Proposer&quot;, variant=&quot;primary&quot;)
+        reset = gr.Button(&quot;Recommencer&quot;)
+        aide = gr.Textbox(label=&quot;Retour pédagogique&quot;, interactive=False)
+        bouton.click(etape, [saisie, niveau, fini], [niveau, fini, aide], concurrency_id=&quot;tutorat&quot;)
+        reset.click(lambda: (0, False, &quot;&quot;, &quot;&quot;), [], [niveau, fini, aide, saisie], concurrency_id=&quot;tutorat&quot;)
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Soumettez une case vide, puis deux mauvaises réponses et une bonne. Recommencez et essayez trois réponses fausses.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>La case vide ne consomme pas d’indice. Après justesse ou troisième indice, les propositions suivantes obtiennent le message de fin jusqu’au reset.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez une deuxième activité avec son propre ensemble d’indices et sa réponse attendue.</li><li>Faites renvoyer un compteur d’indices disponible pour suivre la transition.</li></ol>
+        <h2>Débogage</h2><p>La troisième erreur provoque IndexError lorsque l’utilisateur propose une nouvelle réponse. Identifiez la garde qui manquait.</p>
+        <h2>Défi autonome</h2><p>Écrivez une table de transition couvrant réponse vide, juste, fausse et fin. Vérifiez que chaque activité possède une justification mathématique indépendante.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Vérifiez fini avant d’indexer les indices. Si l’état vaut len(INDICES), la machine est terminée. Pour un deuxième exercice, gardez les indices dans un objet de configuration distinct et réinitialisez l’état au changement.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quelle condition doit être vérifiée avant d’indexer les indices ?</legend><label><input type="radio" name="reponse" required data-retour="La longueur ne protège pas le niveau."> Le texte contient au moins deux mots.</label><label><input type="radio" name="reponse" required data-retour="Une erreur après la fin peut aussi dépasser la taille de la liste."> L’utilisateur donne une réponse fausse.</label><label><input type="radio" name="reponse" required data-retour="Exact. La garde de fin protège la transition et la liste."> L’activité n’est pas déjà terminée.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/state.py">État Gradio</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Événements Gradio</a></li></ul>
+
+        <p><button type="button" data-chapitre="16">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html" aria-current="page">Construire un tuteur à indices gradués</a></li></ul>
+        <a href="lab.html#lab-16">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

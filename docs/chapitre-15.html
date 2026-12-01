@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choisir un adaptateur local et borner les ressources · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 15</p>
+        <h1>Choisir un adaptateur local et borner les ressources</h1>
+        <p class="lead">Comparez une simulation légère et un moteur local facultatif.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Connaître les callbacks, HTTP et les délais de requête.</p><ul><li>Remplacer un adaptateur sans reconstruire le formulaire.</li><li>Piloter contexte, génération et concurrence avec une machine modeste.</li></ul>
+        <h2>Cours</h2><p>Le formulaire appelle un adaptateur avec un contrat texte vers texte. Le mode par défaut recherche des mots dans trois fiches et ne charge aucun modèle. Ce mode démontre l’intégration. Il ne valide ni la qualité ni les performances d’un modèle neuronal.</p><p>Le second adaptateur appelle Ollama déjà installé sur la même machine. Le modèle sélectionné est affiché et doit être présent localement. Un petit modèle quantifié et un contexte limité réduisent la mémoire utilisée, sans garantir un budget identique pour toutes les machines.</p><p>Le laboratoire borne le contexte demandé à 1024 et la génération à 128, laisse une seule requête active et décharge le modèle après réponse. ACADEMY_OLLAMA_MODEL est une activation facultative. Pour un essai à faible coût local, utilisez par exemple qwen2.5:0.5b s’il est déjà installé. Configurez ACADEMY_OLLAMA_MODEL sur cet identifiant et commencez par la simulation si la machine manque de mémoire. La taille du modèle sur disque ne représente pas la RAM totale requise.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Formulaire → même fonction produire</li><li>Mode par défaut → simulation de fiches</li><li>Mode facultatif → Ollama en boucle locale</li><li>Résultat textuel borné</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-15">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Adaptateurs locaux : simulation légère et Ollama facultatif.&quot;&quot;&quot;
+import os
+import re
+from collections.abc import Callable
+
+import gradio as gr
+import httpx
+from formation.presentation import lancer
+
+FICHES = {
+    &quot;interface&quot;: &quot;Interface relie une fonction à des composants d’entrée et de sortie.&quot;,
+    &quot;queue&quot;: &quot;La file borne le nombre de tâches en attente.&quot;,
+    &quot;state&quot;: &quot;State conserve une valeur par session côté serveur.&quot;,
+}
+
+
+def simulation(texte: str) -&gt; str:
+    mots = set(re.findall(r&quot;\w+&quot;, texte.lower()))
+    for terme, fiche in FICHES.items():
+        if terme in mots:
+            return fiche
+    return &quot;Aucune fiche correspondante dans la simulation locale.&quot;
+
+
+def appeler_ollama(client: httpx.Client, modele: str, texte: str) -&gt; str:
+    try:
+        reponse = client.post(&quot;/api/chat&quot;, json={
+            &quot;model&quot;: modele, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texte}],
+            &quot;stream&quot;: False, &quot;options&quot;: {&quot;num_ctx&quot;: 1024, &quot;num_predict&quot;: 128}, &quot;keep_alive&quot;: &quot;0&quot;,
+        })
+        reponse.raise_for_status()
+        message = reponse.json()[&quot;message&quot;][&quot;content&quot;]
+        return message if isinstance(message, str) else &quot;Réponse locale inattendue.&quot;
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return &quot;Ollama indisponible ou modèle local absent.&quot;
+
+
+def produire(adaptateur: Callable[[str], str], texte: str) -&gt; str:
+    texte = texte.strip()
+    if not 1 &lt;= len(texte) &lt;= 500:
+        return &quot;Saisissez entre 1 et 500 caractères.&quot;
+    return adaptateur(texte)
+
+
+def creer(adaptateur: Callable[[str], str], modele: str):
+    with gr.Blocks(title=&quot;Adaptateurs pour modèles locaux&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Adaptateurs pour modèles locaux&quot;)
+        gr.Textbox(label=&quot;Adaptateur sélectionné&quot;, value=modele, interactive=False)
+        texte = gr.Textbox(label=&quot;Instruction locale&quot;)
+        bouton = gr.Button(&quot;Exécuter&quot;, variant=&quot;primary&quot;)
+        resultat = gr.Textbox(label=&quot;Résultat&quot;, interactive=False)
+        bouton.click(lambda saisie: produire(adaptateur, saisie), texte, resultat, concurrency_limit=1)
+    return app.queue(max_size=4)
+
+
+if __name__ == &quot;__main__&quot;:
+    modele = os.environ.get(&quot;ACADEMY_OLLAMA_MODEL&quot;)
+    if modele:
+        with httpx.Client(base_url=&quot;http://127.0.0.1:11434&quot;, timeout=30, trust_env=False) as client:
+            lancer(creer(lambda texte: appeler_ollama(client, modele, texte), f&quot;Ollama : {modele}&quot;))
+    else:
+        lancer(creer(simulation, &quot;Simulation Python, sans modèle neuronal&quot;))</code></pre></details>
+        <h2>Expérience guidée</h2><p>Lancez sans modèle installé. Demandez « À quoi sert State ? » puis « Quel temps fait-il ? ». Vérifiez le libellé de l’adaptateur et essayez une saisie vide.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Une fiche correspond à State, une question météo ne correspond à aucune fiche. La saisie vide est refusée avant l’appel à l’adaptateur.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez une fiche sur Blocks et vérifiez le comportement pour &#x27;blocks&#x27; et &#x27;débloquer&#x27;.</li><li>Injectez une fonction qui renvoie un texte fixe. Vérifiez qu’une entrée vide ne l’appelle jamais.</li></ol>
+        <h2>Débogage</h2><p>Une augmentation de la longueur d’entrée dégrade le temps de réponse. Distinguez longueur d’entrée, fenêtre du modèle et limite du nombre de jetons générés.</p>
+        <h2>Défi autonome</h2><p>Mesurez le temps de réponse de dix appels et présentez séparément le premier chargement et les appels suivants. N’utilisez que des données fictives.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Testez le callback avec une fonction injectée et instrumentez time.perf_counter autour de chaque appel. Pour isoler le premier chargement, notez l’effet de keep_alive et consignez la RAM et le contexte configuré.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Le mode par défaut nécessite-t-il une installation de poids neuronaux ?</legend><label><input type="radio" name="reponse" required data-retour="La simulation lit un petit dictionnaire Python."> Oui, ils sont téléchargés au premier appel.</label><label><input type="radio" name="reponse" required data-retour="Exact. Le moteur Ollama n’est utilisé qu’après configuration explicite."> Non, il utilise une simulation de fiches.</label><label><input type="radio" name="reponse" required data-retour="Toutes les fiches ont la même implémentation."> Seulement pour la fiche State.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://docs.ollama.com/api/chat">Ollama, API Chat</a></li><li><a href="https://ollama.com/library/qwen2.5:0.5b">Fiche Qwen 2.5 0.5B</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/queueing.py">File et travailleurs Gradio</a></li></ul>
+
+        <p><button type="button" data-chapitre="15">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html" aria-current="page">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li></ul>
+        <a href="lab.html#lab-15">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

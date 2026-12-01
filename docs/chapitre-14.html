@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffuser et interrompre un résultat · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 14</p>
+        <h1>Diffuser et interrompre un résultat</h1>
+        <p class="lead">Faites évoluer une sortie avec un générateur borné.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Connaître yield, les itérateurs et les événements Gradio.</p><ul><li>Prédire les valeurs partielles successives.</li><li>Tester l’annulation sans confondre arrêt de diffusion et arrêt d’un calcul externe.</li></ul>
+        <h2>Cours</h2><p>Une fonction ordinaire retourne une seule valeur. Un générateur livre plusieurs valeurs via yield. Gradio affiche à chaque étape la nouvelle sortie. Le laboratoire redonne le texte cumulatif, car fournir uniquement le dernier mot remplacerait l’affichage précédent.</p><p>La file gère le déroulement des tâches et borne les entrées en attente. L’annulation vise le générateur lié à l’événement. Elle ne constitue pas un mécanisme universel de préemption d’un calcul bloquant ou de révocation d’une demande envoyée à un service distant.</p><p>Les erreurs d’entrée sont traitées avant la boucle de diffusion. La borne sur les mots et les caractères limite le travail. Dans une intégration réseau, ajoutez des délais explicites et préparez un état final séparé pour distinguer achèvement et interruption.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Bouton → événement en file → itérateur</li><li>yield n → valeur cumulative → navigateur</li><li>Bouton interrompre → annuler la dépendance visée</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-14">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Streaming local borné et annulation de la tâche Gradio.&quot;&quot;&quot;
+from collections.abc import Iterator
+from time import sleep
+
+import gradio as gr
+from formation.presentation import lancer
+
+
+def produire(texte: str, delai: float = 0.18) -&gt; Iterator[str]:
+    morceaux = texte.split()
+    if not 1 &lt;= len(morceaux) &lt;= 20 or len(texte) &gt; 400:
+        yield &quot;Saisissez entre 1 et 20 mots, sur 400 caractères au plus.&quot;
+        return
+    cumul = []
+    for mot in morceaux:
+        cumul.append(mot)
+        yield &quot; &quot;.join(cumul)
+        sleep(delai)
+
+
+def creer():
+    with gr.Blocks(title=&quot;Streaming avec un générateur&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Streaming avec un générateur\nSimulation Python de fragments, sans LLM.&quot;)
+        texte = gr.Textbox(label=&quot;Suite de mots&quot;)
+        demarrer = gr.Button(&quot;Démarrer le flux&quot;, variant=&quot;primary&quot;)
+        arreter = gr.Button(&quot;Interrompre&quot;)
+        resultat = gr.Textbox(label=&quot;Texte reçu&quot;, interactive=False)
+        flux = demarrer.click(produire, texte, resultat, concurrency_limit=1, trigger_mode=&quot;multiple&quot;)
+        arreter.click(fn=None, cancels=[flux], queue=False)
+    return app.queue(max_size=4)
+
+
+if __name__ == &quot;__main__&quot;:
+    lancer(creer())</code></pre></details>
+        <h2>Expérience guidée</h2><p>Envoyez « un deux trois » et notez les fragments. Recommencez avec une phrase longue puis interrompez après quelques mots. Essayez ensuite une saisie vide.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>Les valeurs successives sont « un », « un deux », « un deux trois ». Une saisie vide produit le message de borne. Un test d’annulation doit interrompre avant la dernière valeur.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Ajoutez le numéro de fragment en deuxième sortie.</li><li>Réécrivez le générateur pour émettre une progression de 0 à 100 % et testez les extrêmes.</li></ol>
+        <h2>Débogage</h2><p>Seul le mot en cours reste affiché. Comparez l’interface recevant un fragment et celle recevant le texte cumulé.</p>
+        <h2>Défi autonome</h2><p>Différenciez dans la sortie une génération terminée d’une génération incomplète. Vérifiez qu’un arrêt ne peut pas produire le même état qu’une fin.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Accumulez les fragments avant yield. Pour un indicateur séparé, renvoyez un tuple à chaque yield et marquez la fin uniquement dans le dernier retour attendu. Ne bloquez pas l’événement d’arrêt dans la même file.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Que doit produire chaque yield pour que la sortie montre tous les mots reçus ?</legend><label><input type="radio" name="reponse" required data-retour="Exact. Le composant met sa valeur à jour à chaque yield."> Le texte cumulé jusqu’à ce point.</label><label><input type="radio" name="reponse" required data-retour="Cela remplace la valeur précédente."> Uniquement le nouveau mot.</label><label><input type="radio" name="reponse" required data-retour="L’arrêt concerne la dépendance et n’alimente pas le texte."> Une copie de l’événement d’arrêt.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/events.py">Événements et annulation</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/queueing.py">File Gradio</a></li></ul>
+
+        <p><button type="button" data-chapitre="14">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html" aria-current="page">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li></ul>
+        <a href="lab.html#lab-14">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>

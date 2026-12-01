@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connecter Albert API · MicroAlbert Gradio Academy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header><div class="shell bar">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">µA</span> MicroAlbert Gradio Academy</a>
+    <nav aria-label="Navigation principale"><a href="index.html#chapitres">Chapitres</a><a href="lab.html">Laboratoires</a></nav>
+    <label class="theme" for="theme">Affichage
+      <select id="theme"><option value="clair">Clair</option><option value="sombre">Sombre</option><option value="projection">Vidéoprojecteur</option></select>
+    </label>
+  </div></header>
+  <main class="shell" id="contenu" tabindex="-1">
+
+    <div class="lesson">
+      <article>
+        <p class="eyebrow">Première NSI · Chapitre 12</p>
+        <h1>Connecter Albert API</h1>
+        <p class="lead">Validez le modèle et diagnostiquez les réponses du service.</p>
+
+        <h2>Prérequis et objectifs</h2><p>Maîtriser HTTP, JSON, variables d’environnement et tests avec transport fictif.</p><ul><li>Vérifier un identifiant de modèle de génération dans le catalogue.</li><li>Distinguer le modèle demandé du modèle renvoyé et 401, 403, 429 et 5xx.</li></ul>
+        <h2>Cours</h2><p>Albert API est une instance opérée par la DINUM. Le catalogue GET /v1/models indique les identifiants. Le client vérifie que le modèle configuré est de type text-generation avant le premier appel. Aucun nom de modèle réel n’est supposé permanent.</p><p>POST /v1/chat/completions reçoit model et messages. La limite max_tokens est transmise comme paramètre supplémentaire : vérifiez son interprétation avec votre modèle lors d’un essai réel. La clé Bearer vit dans l’environnement du processus Python. Le navigateur n’en a pas besoin. Identifiez séparément le modèle sélectionné et le champ model de la réponse : le premier documente le choix de requête, le second le résultat observé.</p><p>Le laboratoire démarre par défaut avec un transport fictif et un modèle explicitement nommé exercice-fictif. Un appel réel est facultatif. Il demande ACADEMY_ALBERT_REAL=1, ALBERT_API_KEY et ALBERT_MODEL fournis localement et un accès légitime. Les exercices utilisent des messages fictifs. Respectez les règles de votre organisation et le quota de l’API.</p><p>Ne retentez pas automatiquement une requête qui peut déjà avoir été traitée. Un 401 indique une authentification refusée, un 403 une autorisation insuffisante et un 429 une limite. Signalez une panne de service séparément d’une réponse JSON inattendue.</p>
+        <figure class="panel"><figcaption><strong>Schéma d’exécution</strong></figcaption><ol><li>Variables locales → clé + modèle configuré</li><li>GET /v1/models → vérifier la capacité du modèle</li><li>POST /v1/chat/completions → contenu et modèle déclaré</li><li>Gradio → champs séparés, sans clé côté navigateur</li></ol></figure>
+        <h2>Laboratoire Gradio</h2><p>Ce programme s’exécute en Python. Le quiz de la page s’exécute localement dans le navigateur.</p>
+        <p><a class="button" href="lab.html#lab-12">Lancer le laboratoire</a></p>
+        <details><summary>Lire le programme du laboratoire</summary><pre tabindex="0" aria-label="Extrait de code"><code>&quot;&quot;&quot;Albert : protocole réel, transport fictif par défaut.&quot;&quot;&quot;
+import os
+from collections.abc import Callable
+
+import gradio as gr
+import httpx
+from formation.presentation import lancer
+
+ORIGINE = &quot;https://albert.api.etalab.gouv.fr&quot;
+MODELE_FICTIF = &quot;exercice-fictif&quot;
+
+
+def transport_fictif(requete: httpx.Request) -&gt; httpx.Response:
+    if requete.method == &quot;GET&quot; and requete.url.path == &quot;/v1/models&quot;:
+        return httpx.Response(200, json={&quot;data&quot;: [{&quot;id&quot;: MODELE_FICTIF, &quot;type&quot;: &quot;text-generation&quot;}]})
+    if requete.method != &quot;POST&quot; or requete.url.path != &quot;/v1/chat/completions&quot;:
+        return httpx.Response(404, json={&quot;error&quot;: &quot;Route fictive inconnue.&quot;})
+    return httpx.Response(200, json={
+        &quot;model&quot;: MODELE_FICTIF,
+        &quot;choices&quot;: [{&quot;message&quot;: {&quot;content&quot;: &quot;Réponse déterministe. Aucun modèle distant appelé.&quot;}}],
+    })
+
+
+def modele_disponible(client: httpx.Client, modele: str) -&gt; str:
+    reponse = client.get(&quot;/v1/models&quot;)
+    reponse.raise_for_status()
+    catalogue = reponse.json()[&quot;data&quot;]
+    if not any(item[&quot;id&quot;] == modele and item[&quot;type&quot;] == &quot;text-generation&quot; for item in catalogue):
+        raise ValueError(&quot;Le modèle configuré est absent du catalogue texte.&quot;)
+    return modele
+
+
+def envoyer(client: httpx.Client, modele: str, question: str) -&gt; tuple[str, str]:
+    texte = question.strip()
+    if not 1 &lt;= len(texte) &lt;= 500:
+        return &quot;Saisissez entre 1 et 500 caractères.&quot;, &quot;Aucun appel&quot;
+    try:
+        reponse = client.post(&quot;/v1/chat/completions&quot;, json={
+            &quot;model&quot;: modele, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: texte}],
+            &quot;stream&quot;: False, &quot;max_tokens&quot;: 128,
+        })
+        reponse.raise_for_status()
+        contenu = reponse.json()
+        resultat = contenu[&quot;choices&quot;][0][&quot;message&quot;][&quot;content&quot;]
+        identifiant = contenu[&quot;model&quot;]
+        if not isinstance(resultat, str) or not isinstance(identifiant, str):
+            raise ValueError
+        return resultat, identifiant
+    except httpx.TimeoutException:
+        return &quot;Délai dépassé.&quot;, &quot;Modèle renvoyé indisponible&quot;
+    except httpx.HTTPStatusError as erreur:
+        statut = erreur.response.status_code
+        message = {
+            401: &quot;Authentification refusée.&quot;,
+            403: &quot;Accès au modèle refusé.&quot;,
+            429: &quot;Quota ou débit dépassé.&quot;,
+        }.get(statut, f&quot;Le service a répondu HTTP {statut}.&quot;)
+        return message, &quot;Modèle renvoyé indisponible&quot;
+    except httpx.RequestError:
+        return &quot;Connexion impossible.&quot;, &quot;Modèle renvoyé indisponible&quot;
+    except (ValueError, KeyError, TypeError, IndexError):
+        return &quot;Réponse inattendue.&quot;, &quot;Modèle renvoyé indisponible&quot;
+
+
+def creer(inferer: Callable[[str], tuple[str, str]], modele: str, reel: bool):
+    with gr.Blocks(title=&quot;Albert API&quot;, analytics_enabled=False) as app:
+        gr.Markdown(&quot;# Albert API&quot;)
+        gr.Markdown(&quot;Appel Albert réel. Utilisez des exemples fictifs.&quot; if reel else
+                    &quot;Mode fictif : structure du protocole Albert, sans accès distant.&quot;)
+        gr.Textbox(label=&quot;Modèle sélectionné&quot;, value=modele, interactive=False)
+        question = gr.Textbox(label=&quot;Question fictive&quot;, max_lines=5)
+        bouton = gr.Button(&quot;Envoyer&quot;, variant=&quot;primary&quot;)
+        resultat = gr.Textbox(label=&quot;Réponse&quot;, interactive=False)
+        modele_reponse = gr.Textbox(label=&quot;Modèle renvoyé par l’API&quot;, interactive=False)
+        bouton.click(inferer, question, [resultat, modele_reponse])
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    reel = os.environ.get(&quot;ACADEMY_ALBERT_REAL&quot;) == &quot;1&quot;
+    if reel:
+        cle = os.environ.get(&quot;ALBERT_API_KEY&quot;)
+        modele = os.environ.get(&quot;ALBERT_MODEL&quot;)
+        if not cle or not modele:
+            raise SystemExit(&quot;Configurez ALBERT_API_KEY et ALBERT_MODEL sur la machine locale.&quot;)
+        options = {&quot;headers&quot;: {&quot;Authorization&quot;: f&quot;Bearer {cle}&quot;}}
+    else:
+        modele = MODELE_FICTIF
+        options = {&quot;transport&quot;: httpx.MockTransport(transport_fictif)}
+    with httpx.Client(base_url=ORIGINE, timeout=8, **options) as client:
+        try:
+            modele_disponible(client, modele)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            raise SystemExit(&quot;Impossible de vérifier le modèle texte dans le catalogue Albert.&quot;) from None
+        lancer(creer(lambda texte: envoyer(client, modele, texte), modele, reel))</code></pre></details>
+        <h2>Expérience guidée</h2><p>Restez en mode fictif. Vérifiez le nom du modèle sélectionné, envoyez une question, puis envoyez un message vide. Comparez le modèle retourné et le message d’erreur.</p>
+        <details><summary>Comparer avec les observations attendues</summary><p>La question valide reçoit une réponse fixe et le modèle exercice-fictif. La saisie vide affiche Aucun appel.</p></details>
+        <h2>Exercices progressifs</h2><ol><li>Remplacez le transport fictif par un transport qui répond 429 seulement au POST.</li><li>Faites renvoyer un champ model différent et vérifiez que la sortie le montre sans réécrire le modèle sélectionné.</li></ol>
+        <h2>Débogage</h2><p>Le modèle est absent du catalogue texte mais le code essaie quand même de générer. À quelle étape empêcher l’appel ?</p>
+        <h2>Défi autonome</h2><p>Écrivez un test qui vérifie la limite de 128 jetons et qu’aucune clé n’entre dans les composants du formulaire.</p>
+        <details><summary>Ouvrir les corrections et les critères de réussite</summary><p>Validez le catalogue avant de construire l’interface. Monkeypatchez ou injectez MockTransport pour capturer la requête préparée. Les assertions portent sur json[&#x27;model&#x27;], json[&#x27;max_tokens&#x27;] et la présence de la clé uniquement dans les en-têtes du client réel.</p></details>
+        <h2>Évaluation</h2><form class="quiz">
+      <fieldset><legend>Quel champ permet de vérifier l’identité déclarée par l’API après une réponse ?</legend><label><input type="radio" name="reponse" required data-retour="Le label est une aide à la lecture."> Le label du Textbox.</label><label><input type="radio" name="reponse" required data-retour="Exact. Il est lu séparément du modèle envoyé dans le corps."> Le champ model de la réponse.</label><label><input type="radio" name="reponse" required data-retour="Le code signale un succès de transport, sans identifier le modèle."> Le code HTTP 200.</label></fieldset>
+      <p><button type="submit">Vérifier la réponse</button></p>
+      <p role="status"></p>
+    </form>
+        <h2>Références</h2><p>Gradio 6.32.0. Les liens Python sont versionnés au niveau de la bibliothèque.</p><ul><li><a href="https://albert.api.etalab.gouv.fr/reference">Albert API, référence officielle DINUM</a></li><li><a href="https://albert.api.etalab.gouv.fr/openapi.json">Contrat OpenAPI Albert</a></li><li><a href="https://ia.numerique.gouv.fr/outils-ia/albert-api/">Albert API sur numerique.gouv.fr</a></li><li><a href="https://github.com/gradio-app/gradio/blob/gradio%406.32.0/gradio/components/textbox.py">Textbox</a></li></ul>
+
+        <p><button type="button" data-chapitre="12">Marquer comme terminé</button> <span id="etat" role="status"></span></p>
+      </article>
+      <aside class="panel" aria-labelledby="dans-le-parcours"><h2 id="dans-le-parcours">Dans le parcours</h2>
+        <ul><li><a href="chapitre-1.html">Le carré d’un nombre</a></li><li><a href="chapitre-2.html">Composants et types</a></li><li><a href="chapitre-3.html">Statistiques d’une liste</a></li><li><a href="chapitre-4.html">Composer une application avec Blocks</a></li><li><a href="chapitre-5.html">Ordonner les événements</a></li><li><a href="chapitre-6.html">Construire une disposition responsive</a></li><li><a href="chapitre-7.html">Isoler l’état par session</a></li><li><a href="chapitre-8.html">Appliquer un thème et un CSS ciblé</a></li><li><a href="chapitre-9.html">Tracer et lire un graphique</a></li><li><a href="chapitre-10.html">Traiter des pixels et un masque</a></li><li><a href="chapitre-11.html">Appeler un service REST de façon robuste</a></li><li><a href="chapitre-12.html" aria-current="page">Connecter Albert API</a></li><li><a href="chapitre-13.html">Maintenir un historique de conversation</a></li><li><a href="chapitre-14.html">Diffuser et interrompre un résultat</a></li><li><a href="chapitre-15.html">Choisir un adaptateur local et borner les ressources</a></li><li><a href="chapitre-16.html">Construire un tuteur à indices gradués</a></li></ul>
+        <a href="lab.html#lab-12">Ouvrir les instructions du laboratoire</a>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="shell">MicroAlbert Gradio Academy · Pilote NSI</div></footer>
+</body>
+</html>
