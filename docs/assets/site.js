@@ -9,8 +9,9 @@ const lire = (cle, defaut = "") => {
 const ecrire = (cle, valeur) => {
   try {
     localStorage.setItem(cle, valeur);
+    return true;
   } catch {
-    // Le réglage reste utilisable sur la page courante.
+    return false;
   }
 };
 
@@ -52,14 +53,21 @@ if (chapitre) {
     document.querySelector("#etat").textContent = "Chapitre terminé";
   }
   chapitre.addEventListener("click", () => {
-    ecrire(cle, "oui");
+    if (!ecrire(cle, "oui")) {
+      document.querySelector("#etat").textContent = "Le navigateur ne permet pas d’enregistrer la progression.";
+      return;
+    }
     chapitre.disabled = true;
     document.querySelector("#etat").textContent = "Chapitre terminé";
   });
 }
 document.querySelector("#reinitialiser")?.addEventListener("click", () => {
-  for (const numero of ["1", "2", "3"]) ecrire(cleProgression(numero), "");
-  actualiser();
+  const resultats = ["1", "2", "3"].map((numero) => ecrire(cleProgression(numero), ""));
+  if (resultats.every(Boolean)) {
+    actualiser();
+  } else {
+    progression.textContent = "La progression n’a pas pu être réinitialisée.";
+  }
 });
 actualiser();
 

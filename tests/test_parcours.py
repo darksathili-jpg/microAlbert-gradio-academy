@@ -80,3 +80,21 @@ def test_impression(navigateur, site_local):
         assert page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
     finally:
         page.close()
+
+
+def test_progression_stockage_indisponible(navigateur, site_local):
+    page = navigateur.new_page()
+    page.add_init_script(
+        "Storage.prototype.setItem = () => { throw new DOMException('Quota', 'QuotaExceededError'); };"
+    )
+    try:
+        page.goto(site_local + "chapitre-1.html")
+        bouton = page.get_by_role("button", name="Marquer comme terminé")
+        bouton.click()
+        expect(page.get_by_text("Le navigateur ne permet pas d’enregistrer la progression.")).to_be_visible()
+        expect(bouton).to_be_enabled()
+        page.get_by_role("link", name="Chapitres", exact=True).click()
+        page.get_by_role("button", name="Réinitialiser la progression").click()
+        expect(page.get_by_text("La progression n’a pas pu être réinitialisée.")).to_be_visible()
+    finally:
+        page.close()

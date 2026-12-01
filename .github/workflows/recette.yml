@@ -24,3 +24,35 @@ jobs:
       - if: runner.os == 'Windows'
         run: python -m playwright install chromium
       - run: python -m pytest -v
+
+  pages:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pilote-p0-p2'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages-pilote
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Préparer le site et l’archive du commit
+        run: |
+          mkdir -p site/telechargements
+          cp docs/index.html docs/chapitre-1.html docs/chapitre-2.html docs/chapitre-3.html docs/lab.html site/
+          cp -R docs/assets site/
+          git archive --format=zip --prefix=MicroAlbert-Gradio-Academy-P2-FINAL/ \
+            -o site/telechargements/MicroAlbert-Gradio-Academy-P2-FINAL.zip HEAD
+          cd site/telechargements
+          sha256sum MicroAlbert-Gradio-Academy-P2-FINAL.zip > MicroAlbert-Gradio-Academy-P2-FINAL.zip.sha256
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploiement
+        uses: actions/deploy-pages@v4

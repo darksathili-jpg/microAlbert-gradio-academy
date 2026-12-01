@@ -104,10 +104,14 @@ def page_lab(labs):
     <p class="eyebrow">Exécution Python locale</p>
     <h1>Laboratoires</h1>
     <p class="lead">Depuis la racine du dossier extrait, lancez le module Python et ouvrez l’adresse de boucle locale affichée dans le terminal. Arrêtez chaque serveur avec <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
-    <details><summary>Installer Python et les dépendances</summary>
+    <h2>Récupérer les fichiers Python</h2>
+    <p>Depuis le site en ligne, <a href="https://github.com/darksathili-jpg/microAlbert-gradio-academy/archive/refs/heads/codex/pilote-p0-p2.zip">téléchargez les sources du pilote</a>, décompressez l’archive et ouvrez un terminal dans le dossier qui contient <code>requirements.txt</code> et <code>formation/</code>.</p>
+    <details id="installation"><summary>Installer Python et les dépendances</summary>
       <p>Installez Python 3.12. Exécutez les commandes de votre système dans le terminal, avec une connexion à PyPI pour cette première installation.</p>
       {code("python3.12 -m venv .venv\n.venv/bin/python -m pip install -r requirements.txt")}
       {code(r"py -3.12 -m venv .venv" + "\n" + r".\.venv\Scripts\python.exe -m pip install -r requirements.txt")}
+      <p>Sous Windows, utilisez PowerShell et la commande <code>py -3.12 --version</code> pour vérifier que Python 3.12 est disponible. L’exécutable de l’environnement virtuel est appelé directement, donc son activation n’est pas nécessaire.</p>
+      <p>Si Python indique <code>No module named formation</code>, revenez dans le dossier contenant <code>formation/</code> et relancez la commande <code>-m</code>. Si <code>gradio</code> manque, relancez l’installation avec le Python de <code>.venv</code>.</p>
       <p>Après installation, les laboratoires fonctionnent sans API distante. Le site explique la procédure et joue les quiz en JavaScript. Les calculs des laboratoires s’exécutent dans le processus Python.</p>
     </details>
     {labs}""")
@@ -143,10 +147,14 @@ def contenu(donnees, numero):
         <details><summary>Lire le calcul et la validation</summary>{logique}</details>
         <h3>Lire le code instruction par instruction</h3>
         {liste(donnees["instructions"], "ol")}
+        <h3>Ce que Gradio fait à chaque étape</h3>
+        {liste(donnees["contrat"], "ol")}
         <h3>Trace des données</h3>{code(donnees["trace"])}
         <h2>Expérience guidée</h2><p>{escape(donnees["experience"])}</p>
         <details><summary>Comparer avec les observations attendues</summary><p>{escape(donnees["attendus"])}</p></details>
-        <h2>Exercices autonomes</h2>{liste(donnees["exercices"], "ol")}
+        <h2>Exercices autonomes</h2>
+        <p>{escape(donnees["autonomie"])}</p>{liste(donnees["exercices"], "ol")}
+        <p><strong>Critère de réussite.</strong> {escape(donnees["critere"])}</p>
         <h2>Scénario de débogage</h2><p>{escape(donnees["debug"])}</p>
         <details><summary>Ouvrir les corrections des exercices</summary>
           <p>{escape(donnees["justification"])}</p>{corrections}
