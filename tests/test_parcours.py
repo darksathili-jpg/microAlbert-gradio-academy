@@ -20,7 +20,7 @@ def test_liens_et_ressources(navigateur, site_local):
                 "(elements) => elements.map((e) => e.href || e.src)"
             ))
         internes = {url for url in liens if url.startswith(site_local)}
-        assert len(internes) == 16, sorted(internes)
+        assert len(internes) == 17, sorted(internes)
         for url in internes:
             cible, _, fragment = url.partition("#")
             assert Path(RACINE / "docs" / unquote(urlsplit(cible).path.removeprefix("/docs/"))).is_file()

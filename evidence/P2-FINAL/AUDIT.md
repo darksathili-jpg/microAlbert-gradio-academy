@@ -31,3 +31,5 @@ Comparaison avec la direction artistique écrite et les captures P1/P2. Palette 
 - Linux Debian 13, Python 3.12.14, Gradio 6.32.0, Playwright 1.65.2 et Chromium système. Exécution de `npm ci`, `python -m pip install -r requirements-dev.txt` puis `CAPTURES_WEB=/tmp/academy-final-captures CHROMIUM_EXECUTABLE=/usr/bin/chromium python -m pytest -v` dans le virtualenv. **91 réussites, 0 échec, 0 ignoré**. [Journal](pytest-linux.log)
 - **48 audits axe, 0 violation détectée** sur la sélection WCAG 2 A/AA et WCAG 2.1 A/AA. [Synthèse](axe-resultats.txt)
 - [Fiche laboratoire](lab-clair-1440x900.png) · [Chapitre 2, sombre](chapitre-2-sombre-1024x768.png) · [Chapitre 3, projection sur mobile](chapitre-3-projection-390x844.png) · [Laboratoire Gradio](gradio-statistiques.png)
+
+Le premier déploiement public a révélé une requête implicite de Chromium vers `/favicon.ico` à la racine du domaine, avec un retour 404. L’icône reprend le monogramme µA et la palette du site. Sa référence est relative au projet, et le contrôle des liens inclut désormais cette ressource.

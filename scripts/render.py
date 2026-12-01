@@ -13,6 +13,7 @@ def page(fichier, titre, contenu):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{titre} · MicroAlbert Gradio Academy</title>
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
   <script defer src="assets/site.js"></script>
 </head>
 <body>
